@@ -1,6 +1,6 @@
 /* لوحة تحكم المدرس */
 
-var A = { code: null, data: null, tab: 'overview', exam: null, questions: [] };
+var A = { code: null, data: null, tab: 'overview', exam: null, questions: [], year: '' };
 var AKEY = 'ms_admin_v1';
 
 /* ---------- login ---------- */
@@ -34,7 +34,7 @@ function doAdminLogin(e) {
 
 function adminLogout() {
   try { sessionStorage.removeItem(AKEY); } catch (e) {}
-  A = { code: null, data: null, tab: 'overview', exam: null, questions: [] };
+  A = { code: null, data: null, tab: 'overview', exam: null, questions: [], year: '' };
   el('screen-admin').classList.add('hidden');
   el('screen-login').classList.remove('hidden');
   el('ad-code').value = '';
@@ -60,6 +60,33 @@ function loadData() {
 function adminCall(action, data) {
   var payload = Object.assign({ adminCode: A.code }, data || {});
   return api(action, payload);
+}
+
+/* ---------- year filter ---------- */
+function years() { return (A.data && A.data.years) || ['Year 1', 'Year 2', 'Year 3', 'Year 4']; }
+
+function yearBar() {
+  var html = '<div class="year-bar">';
+  html += '<button class="year-chip' + (A.year === '' ? ' active' : '') + '" onclick="setYear(\'\')">كل الصفوف</button>';
+  years().forEach(function (y) {
+    html += '<button class="year-chip' + (A.year === y ? ' active' : '') + '" onclick="setYear(\'' + y + '\')">' + y + '</button>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function setYear(y) { A.year = y; setTab(A.tab); }
+
+function byYear(list) {
+  if (!A.year) return list || [];
+  return (list || []).filter(function (x) { return x.year === A.year; });
+}
+
+function yearOptions(selected) {
+  var sel = selected || A.year || 'Year 4';
+  return years().map(function (y) {
+    return '<option value="' + y + '"' + (y === sel ? ' selected' : '') + '>' + y + '</option>';
+  }).join('');
 }
 
 /* ---------- tabs ---------- */
@@ -149,17 +176,22 @@ function changeAdminCode(e) {
 
 /* ---------- students ---------- */
 function renderStudents() {
-  var students = (A.data && A.data.students) || [];
-  var html = '<div class="card">' +
+  var allStudents = (A.data && A.data.students) || [];
+  var students = byYear(allStudents);
+  var html = yearBar();
+  html += '<div class="card">' +
     '<p class="card-title">إضافة طالب</p>' +
-    '<p class="card-sub">اكتب الاسم بس، والكودين هيتولّدوا أوتوماتيك.</p>' +
+    '<p class="card-sub">اكتب الاسم واختار الصف، والكودين هيتولّدوا أوتوماتيك.</p>' +
     '<form onsubmit="addStudent(event)">' +
       '<div class="field"><label>اسم الطالب</label>' +
       '<input id="new-st-name" type="text" placeholder="مثال: أحمد محمد" required></div>' +
+      '<div class="field"><label>الصف</label>' +
+      '<select id="new-st-year">' + yearOptions() + '</select></div>' +
       '<button class="btn btn-primary" type="submit">إضافة طالب</button>' +
     '</form></div>';
 
-  html += '<div class="section-head"><h3>الطلاب (' + students.length + ')</h3></div>';
+  html += '<div class="section-head"><h3>الطلاب (' + students.length + ')' +
+    (A.year ? ' — ' + A.year : '') + '</h3></div>';
   if (!students.length) {
     html += '<div class="empty">لسه مفيش طلاب. ضيف أول طالب من الفورم فوق.</div>';
   }
@@ -168,6 +200,7 @@ function renderStudents() {
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">' +
         '<div style="min-width:0">' +
           '<h3 style="margin:0;font-size:15.5px">' + esc(s.name) +
+          '<span class="year-badge">' + esc(s.year || '') + '</span>' +
           (s.active ? '' : ' <span class="badge red">موقوف</span>') + '</h3>' +
           '<p style="margin:2px 0 8px;font-size:12px;color:#64748b">' +
             (s.attempts ? s.attempts + ' محاولة · أفضل نتيجة ' + s.best + '%' : 'لسه ماحلّش') + '</p>' +
@@ -195,10 +228,11 @@ function renderStudents() {
 function addStudent(e) {
   e.preventDefault();
   var name = el('new-st-name').value.trim();
+  var year = el('new-st-year') ? el('new-st-year').value : '';
   if (name.length < 2) { toast('اكتب اسم الطالب'); return; }
-  adminCall('addStudent', { name: name }).then(function (r) {
+  adminCall('addStudent', { name: name, year: year }).then(function (r) {
     if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أضيف'); return; }
-    toast('اتضاف: ' + r.student.name + ' — كود ' + r.student.code);
+    toast('اتضاف: ' + r.student.name + ' (' + r.student.year + ') — كود ' + r.student.code);
     loadData();
   });
 }
@@ -230,8 +264,9 @@ function newCodes(id) {
 
 /* ---------- lessons ---------- */
 function renderLessonsAdmin() {
-  var lessons = (A.data && A.data.lessons) || [];
-  var html = '<div class="card">' +
+  var lessons = byYear((A.data && A.data.lessons) || []);
+  var html = yearBar();
+  html += '<div class="card">' +
     '<p class="card-title">إضافة درس</p>' +
     '<p class="card-sub">الفيديو من يوتيوب (يفضّل Unlisted) — بيتشغّل جوه المنصة.</p>' +
     '<form onsubmit="addLesson(event)">' +
@@ -240,15 +275,19 @@ function renderLessonsAdmin() {
       '<div class="field"><label>لينك فيديو يوتيوب</label>' +
         '<input id="ls-yt" type="text" placeholder="https://youtu.be/XXXXXXXXXXX" dir="ltr">' +
         '<div class="hint">لو سبتها فاضية، الدرس ينزل من غير فيديو وتضيفه بعدين.</div></div>' +
+      '<div class="field"><label>الصف</label>' +
+      '<select id="ls-year">' + yearOptions() + '</select></div>' +
       '<button class="btn btn-primary" type="submit">إضافة درس</button>' +
     '</form></div>';
 
-  html += '<div class="section-head"><h3>الدروس (' + lessons.length + ')</h3></div>';
+  html += '<div class="section-head"><h3>الدروس (' + lessons.length + ')' +
+    (A.year ? ' — ' + A.year : '') + '</h3></div>';
   if (!lessons.length) html += '<div class="empty">لسه مفيش دروس.</div>';
   lessons.forEach(function (l, i) {
     html += '<div class="card" style="padding:14px">' +
       '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
-        '<div style="min-width:0"><h3 style="margin:0;font-size:15px">' + (i + 1) + '. ' + esc(l.title) + '</h3>' +
+        '<div style="min-width:0"><h3 style="margin:0;font-size:15px">' + (i + 1) + '. ' + esc(l.title) +
+          '<span class="year-badge">' + esc(l.year || '') + '</span></h3>' +
         '<p style="margin:4px 0 0;font-size:12.5px;color:#64748b">' +
           (l.youtubeId ? 'فيديو مربوط ✓' : 'من غير فيديو') +
           (l.desc ? ' · ' + esc(l.desc) : '') + '</p></div>' +
@@ -263,8 +302,9 @@ function addLesson(e) {
   var title = el('ls-title').value.trim();
   var desc = el('ls-desc').value.trim();
   var yt = el('ls-yt').value.trim();
+  var year = el('ls-year') ? el('ls-year').value : '';
   if (!title) return;
-  adminCall('addLesson', { title: title, desc: desc, youtubeId: yt }).then(function (r) {
+  adminCall('addLesson', { title: title, desc: desc, youtubeId: yt, year: year }).then(function (r) {
     if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أضيف الدرس'); return; }
     toast('اتضاف الدرس');
     loadData();
@@ -283,22 +323,27 @@ function removeLesson(id) {
 /* ---------- exams ---------- */
 function renderExamsAdmin() {
   if (A.exam) { renderExamEditor(); return; }
-  var exams = (A.data && A.data.exams) || [];
-  var html = '<div class="card">' +
+  var exams = byYear((A.data && A.data.exams) || []);
+  var html = yearBar();
+  html += '<div class="card">' +
     '<p class="card-title">إنشاء امتحان</p>' +
     '<p class="card-sub">بعد الإنشاء اضغط عليه عشان تضيف الأسئلة.</p>' +
     '<form onsubmit="addExam(event)">' +
       '<div class="field"><label>اسم الامتحان</label><input id="ex-title" type="text" placeholder="مثال: امتحان الوحدة الأولى" required></div>' +
       '<div class="field"><label>وصف (اختياري)</label><input id="ex-desc" type="text" placeholder="مثال: جمع وطرح — ١٠ أسئلة"></div>' +
+      '<div class="field"><label>الصف</label>' +
+      '<select id="ex-year">' + yearOptions() + '</select></div>' +
       '<button class="btn btn-primary" type="submit">إنشاء امتحان</button>' +
     '</form></div>';
 
-  html += '<div class="section-head"><h3>الامتحانات (' + exams.length + ')</h3></div>';
+  html += '<div class="section-head"><h3>الامتحانات (' + exams.length + ')' +
+    (A.year ? ' — ' + A.year : '') + '</h3></div>';
   if (!exams.length) html += '<div class="empty">لسه مفيش امتحانات.</div>';
   exams.forEach(function (x) {
     html += '<div class="list-item" onclick="openExam(\'' + esc(x.id) + '\')">' +
       '<div class="ico amber">✎</div>' +
-      '<div style="min-width:0"><h3>' + esc(x.title) + '</h3>' +
+      '<div style="min-width:0"><h3>' + esc(x.title) +
+        '<span class="year-badge">' + esc(x.year || '') + '</span></h3>' +
       '<p>' + x.questionsCount + ' سؤال · ' + x.maxScore + ' درجة · ' +
         (x.published ? '<span class="badge green">ظاهر للطلاب</span>' : '<span class="badge red">مخفي</span>') +
       '</p></div><div class="go">‹</div></div>';
@@ -310,8 +355,9 @@ function addExam(e) {
   e.preventDefault();
   var title = el('ex-title').value.trim();
   var desc = el('ex-desc').value.trim();
+  var year = el('ex-year') ? el('ex-year').value : '';
   if (!title) return;
-  adminCall('addExam', { title: title, desc: desc }).then(function (r) {
+  adminCall('addExam', { title: title, desc: desc, year: year }).then(function (r) {
     if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أنشئ'); return; }
     toast('اتعمل الامتحان — ضيف أسئلته');
     A.exam = r.exam;
@@ -339,7 +385,8 @@ function renderExamEditor() {
   var qs = A.questions || [];
   var html = '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="backToExams()">‹ كل الامتحانات</button>' +
     '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' +
-      '<div><h3 style="margin:0;font-size:16px">' + esc(x.title) + '</h3>' +
+      '<div><h3 style="margin:0;font-size:16px">' + esc(x.title) +
+        '<span class="year-badge">' + esc(x.year || '') + '</span></h3>' +
       '<p style="margin:4px 0 0;font-size:12.5px;color:#64748b">' + qs.length + ' سؤال</p></div>' +
       '<button class="btn btn-danger btn-sm" onclick="removeExam(\'' + esc(x.id) + '\')">حذف الامتحان</button>' +
     '</div>' +
