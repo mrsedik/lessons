@@ -1,0 +1,98 @@
+/* Mr Sedik — طبقة الاتصال بالـ API (Apps Script) */
+
+var API_URL = 'https://script.google.com/macros/s/AKfycbzSsohLZqFXi00CMgpMfa9nYMmFdaQJUiifu6tx0Xa3OmYJix6XewrLvZFZ_FqdecQv/exec';
+
+function api(action, data) {
+  var payload = Object.assign({ action: action }, data || {});
+  var body = JSON.stringify(payload);
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: body,
+    redirect: 'follow'
+  }).then(function (res) {
+    return res.text();
+  }).then(function (txt) {
+    try { return JSON.parse(txt); }
+    catch (e) { throw new Error('رد غير متوقع من السيرفر'); }
+  }).catch(function () {
+    return jsonp(payload);
+  });
+}
+
+function jsonp(payload) {
+  return new Promise(function (resolve, reject) {
+    var cb = 'cb_' + Math.random().toString(36).slice(2);
+    var script = document.createElement('script');
+    var timer = setTimeout(function () {
+      cleanup(); reject(new Error('مش قادر أوصل للسيرفر. اتأكد من النت وجرب تاني.'));
+    }, 25000);
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cb];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[cb] = function (data) { cleanup(); resolve(data); };
+    script.onerror = function () { cleanup(); reject(new Error('مش قادر أوصل للسيرفر. جرب تاني.')); };
+    script.src = API_URL + '?callback=' + cb + '&payload=' + encodeURIComponent(JSON.stringify(payload));
+    document.body.appendChild(script);
+  });
+}
+
+/* ---------- helpers ---------- */
+function el(id) { return document.getElementById(id); }
+
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function toast(msg) {
+  var t = el('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+
+function fmtDate(iso) {
+  try {
+    var d = new Date(iso);
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+  } catch (e) { return ''; }
+}
+
+function fmtDateTime(iso) {
+  try {
+    var d = new Date(iso);
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return fmtDate(iso) + ' - ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  } catch (e) { return ''; }
+}
+
+function ytId(input) {
+  var s = String(input || '').trim();
+  if (!s) return '';
+  var m = s.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  return s.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 11);
+}
+
+function pctColor(p) {
+  if (p >= 85) return '#15803d';
+  if (p >= 60) return '#0f766e';
+  if (p >= 40) return '#d97706';
+  return '#b91c1c';
+}
+
+function scoreMessage(p) {
+  if (p >= 95) return 'ممتاز جدًا! 🎉';
+  if (p >= 85) return 'ممتاز! 👏';
+  if (p >= 70) return 'جيد جدًا، كمّل كده 💪';
+  if (p >= 50) return 'كويس، محتاج مراجعة بسيطة 📚';
+  return 'متزعلش، راجع الدرس وجرب تاني 🌱';
+}

@@ -1,0 +1,519 @@
+/* لوحة تحكم المدرس */
+
+var A = { code: null, data: null, tab: 'overview', exam: null, questions: [] };
+var AKEY = 'ms_admin_v1';
+
+/* ---------- login ---------- */
+function doAdminLogin(e) {
+  e.preventDefault();
+  var code = el('ad-code').value.trim().toUpperCase();
+  if (!code) return;
+  var btn = el('ad-submit');
+  btn.disabled = true; btn.textContent = 'بيدخل...';
+  api('adminLogin', { adminCode: code }).then(function (r) {
+    btn.disabled = false; btn.textContent = 'دخول';
+    if (!r || !r.ok) {
+      var box = el('login-error');
+      box.textContent = (r && r.error) || 'كود الإدارة غير صحيح.';
+      box.classList.add('show');
+      return;
+    }
+    A.code = code;
+    try { sessionStorage.setItem(AKEY, code); } catch (err) {}
+    openAdmin();
+  }).catch(function (err) {
+    btn.disabled = false; btn.textContent = 'دخول';
+    var box = el('login-error');
+    box.textContent = err.message || 'مشكلة في الاتصال.';
+    box.classList.add('show');
+  });
+}
+
+function adminLogout() {
+  try { sessionStorage.removeItem(AKEY); } catch (e) {}
+  A = { code: null, data: null, tab: 'overview', exam: null, questions: [] };
+  el('screen-admin').classList.add('hidden');
+  el('screen-login').classList.remove('hidden');
+  el('ad-code').value = '';
+}
+
+function openAdmin() {
+  el('screen-login').classList.add('hidden');
+  el('screen-admin').classList.remove('hidden');
+  loadData();
+}
+
+function loadData() {
+  el('view').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  api('adminData', { adminCode: A.code }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أجيب البيانات'); return; }
+    A.data = r;
+    setTab(A.tab);
+  }).catch(function (e) {
+    el('view').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
+  });
+}
+
+function adminCall(action, data) {
+  var payload = Object.assign({ adminCode: A.code }, data || {});
+  return api(action, payload);
+}
+
+/* ---------- tabs ---------- */
+function setTab(tab) {
+  A.tab = tab;
+  document.querySelectorAll('.tabs button[data-t]').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-t') === tab);
+  });
+  if (tab === 'overview') renderOverview();
+  else if (tab === 'students') renderStudents();
+  else if (tab === 'lessons') renderLessonsAdmin();
+  else if (tab === 'exams') renderExamsAdmin();
+  else if (tab === 'results') renderResultsAdmin();
+  window.scrollTo(0, 0);
+}
+
+function copyText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { toast('اتنسخ'); },
+      function () { toast(txt); });
+  } else {
+    toast(txt);
+  }
+}
+
+/* ---------- overview ---------- */
+function renderOverview() {
+  var d = A.data || { students: [], exams: [], lessons: [], submissionsCount: 0 };
+  var html = '<div class="stats">' +
+    '<div class="stat"><b>' + d.students.length + '</b><span>طالب</span></div>' +
+    '<div class="stat"><b>' + d.exams.length + '</b><span>امتحان</span></div>' +
+    '<div class="stat"><b>' + d.lessons.length + '</b><span>درس</span></div>' +
+    '</div>';
+
+  html += '<div class="card">' +
+    '<p class="card-title">كود الإدارة</p>' +
+    '<p class="card-sub">ده الكود اللي بتدخل بيه اللوحة. تقدر تغيّره في أي وقت.</p>' +
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+      '<span class="code-pill">' + esc(d.adminCode || '') + '</span>' +
+      '<button class="copy-btn" onclick="copyText(\'' + esc(d.adminCode || '') + '\')">نسخ</button>' +
+    '</div>' +
+    '<form onsubmit="changeAdminCode(event)" style="margin-top:16px;display:flex;gap:8px;align-items:flex-end">' +
+      '<div class="field" style="flex:1;margin:0"><label>كود إدارة جديد</label>' +
+      '<input id="new-admin" type="text" placeholder="MS-XXXXXX" autocomplete="off"></div>' +
+      '<button class="btn btn-ghost btn-sm" style="height:48px" type="submit">تغيير</button>' +
+    '</form>' +
+  '</div>';
+
+  html += '<div class="card">' +
+    '<p class="card-title">إجمالي التسليمات</p>' +
+    '<p class="card-sub">عدد الامتحانات اللي الطلاب سلّموها لحد الآن.</p>' +
+    '<div class="stat" style="max-width:150px"><b>' + (d.submissionsCount || 0) + '</b><span>تسليم</span></div>' +
+  '</div>';
+
+  html += '<details class="help"><summary>إزاي تضيف طالب؟</summary><ol>' +
+    '<li>افتح تاب <b>الطلاب</b>.</li>' +
+    '<li>اكتب اسم الطالب واضغط <b>إضافة طالب</b>.</li>' +
+    '<li>هيظهر لك كود الطالب وكود ولي الأمر — ابعت الكود للطالب وهو يدخل بيه.</li>' +
+    '<li>لو الكود اتسرّب، اضغط <b>أكواد جديدة</b> والقديم يبقى ملغي على طول.</li></ol></details>';
+
+  html += '<details class="help"><summary>إزاي تضيف امتحان وأسئلته؟</summary><ol>' +
+    '<li>افتح تاب <b>الامتحانات</b> واكتب اسم الامتحان ثم <b>إنشاء امتحان</b>.</li>' +
+    '<li>اضغط على الامتحان في القائمة عشان تفتح محرر الأسئلة.</li>' +
+    '<li>اختار نوع السؤال: <b>اختيار من متعدد</b> أو <b>إجابة قصيرة</b>، واكتب السؤال والإجابة الصحيحة، واضغط إضافة.</li>' +
+    '<li>الامتحان بيظهر للطلاب على طول أول ما يكون فيه سؤال واحد على الأقل.</li></ol></details>';
+
+  html += '<details class="help"><summary>إزاي تضيف درس بفيديو؟</summary><ol>' +
+    '<li>ارفع الفيديو على يوتيوب واختار الخصوصية <b>Unlisted</b> (غير مدرج).</li>' +
+    '<li>افتح تاب <b>الدروس</b>، اكتب عنوان الدرس والوصف، والصق لينك الفيديو.</li>' +
+    '<li>اضغط <b>إضافة درس</b> — هيظهر للطلاب على طول، والفيديو بيتشغّل جوه المنصة من غير زرار تحميل.</li></ol></details>';
+
+  el('view').innerHTML = html;
+}
+
+function changeAdminCode(e) {
+  e.preventDefault();
+  var v = el('new-admin').value.trim().toUpperCase();
+  if (v.length < 6) { toast('٦ حروف/أرقام على الأقل'); return; }
+  adminCall('setAdminCode', { newCode: v }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أغيّر الكود'); return; }
+    A.code = r.adminCode;
+    try { sessionStorage.setItem(AKEY, A.code); } catch (err) {}
+    toast('اتغيّر كود الإدارة');
+    loadData();
+  });
+}
+
+/* ---------- students ---------- */
+function renderStudents() {
+  var students = (A.data && A.data.students) || [];
+  var html = '<div class="card">' +
+    '<p class="card-title">إضافة طالب</p>' +
+    '<p class="card-sub">اكتب الاسم بس، والكودين هيتولّدوا أوتوماتيك.</p>' +
+    '<form onsubmit="addStudent(event)">' +
+      '<div class="field"><label>اسم الطالب</label>' +
+      '<input id="new-st-name" type="text" placeholder="مثال: أحمد محمد" required></div>' +
+      '<button class="btn btn-primary" type="submit">إضافة طالب</button>' +
+    '</form></div>';
+
+  html += '<div class="section-head"><h3>الطلاب (' + students.length + ')</h3></div>';
+  if (!students.length) {
+    html += '<div class="empty">لسه مفيش طلاب. ضيف أول طالب من الفورم فوق.</div>';
+  }
+  students.forEach(function (s) {
+    html += '<div class="card" style="padding:14px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">' +
+        '<div style="min-width:0">' +
+          '<h3 style="margin:0;font-size:15.5px">' + esc(s.name) +
+          (s.active ? '' : ' <span class="badge red">موقوف</span>') + '</h3>' +
+          '<p style="margin:2px 0 8px;font-size:12px;color:#64748b">' +
+            (s.attempts ? s.attempts + ' محاولة · أفضل نتيجة ' + s.best + '%' : 'لسه ماحلّش') + '</p>' +
+        '</div>' +
+        '<button class="btn btn-danger btn-sm" onclick="removeStudent(\'' + esc(s.id) + '\',\'' + esc(s.name) + '\')">حذف</button>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px">' +
+        '<div><div style="color:#64748b;font-size:11.5px">كود الطالب</div>' +
+          '<span class="code-pill">' + esc(s.code) + '</span>' +
+          '<button class="copy-btn" onclick="copyText(\'' + esc(s.code) + '\')">نسخ</button></div>' +
+        '<div><div style="color:#64748b;font-size:11.5px">كود ولي الأمر</div>' +
+          '<span class="code-pill">' + esc(s.parentCode) + '</span>' +
+          '<button class="copy-btn" onclick="copyText(\'' + esc(s.parentCode) + '\')">نسخ</button></div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">' +
+        '<button class="btn btn-ghost btn-sm" onclick="newCodes(\'' + esc(s.id) + '\')">أكواد جديدة</button>' +
+        '<button class="btn btn-ghost btn-sm" onclick="toggleStudent(\'' + esc(s.id) + '\',' + (!s.active) + ')">' +
+          (s.active ? 'إيقاف' : 'تشغيل') + '</button>' +
+      '</div>' +
+    '</div>';
+  });
+  el('view').innerHTML = html;
+}
+
+function addStudent(e) {
+  e.preventDefault();
+  var name = el('new-st-name').value.trim();
+  if (name.length < 2) { toast('اكتب اسم الطالب'); return; }
+  adminCall('addStudent', { name: name }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أضيف'); return; }
+    toast('اتضاف: ' + r.student.name + ' — كود ' + r.student.code);
+    loadData();
+  });
+}
+
+function removeStudent(id, name) {
+  if (!confirm('متأكد إنك عايز تحذف ' + name + ' وكل نتايجه؟')) return;
+  adminCall('deleteStudent', { studentId: id }).then(function (r) {
+    if (!r || !r.ok) { toast('مش قادر أحذف'); return; }
+    toast('اتحذف');
+    loadData();
+  });
+}
+
+function toggleStudent(id, active) {
+  adminCall('updateStudent', { studentId: id, active: active }).then(function (r) {
+    if (!r || !r.ok) { toast('مش قادر أعدّل'); return; }
+    loadData();
+  });
+}
+
+function newCodes(id) {
+  if (!confirm('الأكواد القديمة هتبقى ملغية على طول. تكمل؟')) return;
+  adminCall('newCodes', { studentId: id }).then(function (r) {
+    if (!r || !r.ok) { toast('مش قادر أجدّد'); return; }
+    alert('الأكواد الجديدة:\nكود الطالب: ' + r.code + '\nكود ولي الأمر: ' + r.parentCode);
+    loadData();
+  });
+}
+
+/* ---------- lessons ---------- */
+function renderLessonsAdmin() {
+  var lessons = (A.data && A.data.lessons) || [];
+  var html = '<div class="card">' +
+    '<p class="card-title">إضافة درس</p>' +
+    '<p class="card-sub">الفيديو من يوتيوب (يفضّل Unlisted) — بيتشغّل جوه المنصة.</p>' +
+    '<form onsubmit="addLesson(event)">' +
+      '<div class="field"><label>عنوان الدرس</label><input id="ls-title" type="text" placeholder="مثال: الدرس الثاني — الضرب" required></div>' +
+      '<div class="field"><label>وصف قصير (اختياري)</label><textarea id="ls-desc" placeholder="عن الدرس إيه؟"></textarea></div>' +
+      '<div class="field"><label>لينك فيديو يوتيوب</label>' +
+        '<input id="ls-yt" type="text" placeholder="https://youtu.be/XXXXXXXXXXX" dir="ltr">' +
+        '<div class="hint">لو سبتها فاضية، الدرس ينزل من غير فيديو وتضيفه بعدين.</div></div>' +
+      '<button class="btn btn-primary" type="submit">إضافة درس</button>' +
+    '</form></div>';
+
+  html += '<div class="section-head"><h3>الدروس (' + lessons.length + ')</h3></div>';
+  if (!lessons.length) html += '<div class="empty">لسه مفيش دروس.</div>';
+  lessons.forEach(function (l, i) {
+    html += '<div class="card" style="padding:14px">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
+        '<div style="min-width:0"><h3 style="margin:0;font-size:15px">' + (i + 1) + '. ' + esc(l.title) + '</h3>' +
+        '<p style="margin:4px 0 0;font-size:12.5px;color:#64748b">' +
+          (l.youtubeId ? 'فيديو مربوط ✓' : 'من غير فيديو') +
+          (l.desc ? ' · ' + esc(l.desc) : '') + '</p></div>' +
+        '<button class="btn btn-danger btn-sm" onclick="removeLesson(\'' + esc(l.id) + '\')">حذف</button>' +
+      '</div></div>';
+  });
+  el('view').innerHTML = html;
+}
+
+function addLesson(e) {
+  e.preventDefault();
+  var title = el('ls-title').value.trim();
+  var desc = el('ls-desc').value.trim();
+  var yt = el('ls-yt').value.trim();
+  if (!title) return;
+  adminCall('addLesson', { title: title, desc: desc, youtubeId: yt }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أضيف الدرس'); return; }
+    toast('اتضاف الدرس');
+    loadData();
+  });
+}
+
+function removeLesson(id) {
+  if (!confirm('حذف الدرس؟')) return;
+  adminCall('deleteLesson', { lessonId: id }).then(function (r) {
+    if (!r || !r.ok) { toast('مش قادر أحذف'); return; }
+    toast('اتحذف');
+    loadData();
+  });
+}
+
+/* ---------- exams ---------- */
+function renderExamsAdmin() {
+  if (A.exam) { renderExamEditor(); return; }
+  var exams = (A.data && A.data.exams) || [];
+  var html = '<div class="card">' +
+    '<p class="card-title">إنشاء امتحان</p>' +
+    '<p class="card-sub">بعد الإنشاء اضغط عليه عشان تضيف الأسئلة.</p>' +
+    '<form onsubmit="addExam(event)">' +
+      '<div class="field"><label>اسم الامتحان</label><input id="ex-title" type="text" placeholder="مثال: امتحان الوحدة الأولى" required></div>' +
+      '<div class="field"><label>وصف (اختياري)</label><input id="ex-desc" type="text" placeholder="مثال: جمع وطرح — ١٠ أسئلة"></div>' +
+      '<button class="btn btn-primary" type="submit">إنشاء امتحان</button>' +
+    '</form></div>';
+
+  html += '<div class="section-head"><h3>الامتحانات (' + exams.length + ')</h3></div>';
+  if (!exams.length) html += '<div class="empty">لسه مفيش امتحانات.</div>';
+  exams.forEach(function (x) {
+    html += '<div class="list-item" onclick="openExam(\'' + esc(x.id) + '\')">' +
+      '<div class="ico amber">✎</div>' +
+      '<div style="min-width:0"><h3>' + esc(x.title) + '</h3>' +
+      '<p>' + x.questionsCount + ' سؤال · ' + x.maxScore + ' درجة · ' +
+        (x.published ? '<span class="badge green">ظاهر للطلاب</span>' : '<span class="badge red">مخفي</span>') +
+      '</p></div><div class="go">‹</div></div>';
+  });
+  el('view').innerHTML = html;
+}
+
+function addExam(e) {
+  e.preventDefault();
+  var title = el('ex-title').value.trim();
+  var desc = el('ex-desc').value.trim();
+  if (!title) return;
+  adminCall('addExam', { title: title, desc: desc }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أنشئ'); return; }
+    toast('اتعمل الامتحان — ضيف أسئلته');
+    A.exam = r.exam;
+    loadQuestions(r.exam.id);
+  });
+}
+
+function openExam(id) {
+  A.exam = null;
+  (A.data.exams || []).forEach(function (x) { if (x.id === id) A.exam = x; });
+  loadQuestions(id);
+}
+
+function loadQuestions(examId) {
+  el('view').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  adminCall('examQuestions', { examId: examId }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أجيب الأسئلة'); return; }
+    A.questions = r.questions || [];
+    renderExamEditor();
+  });
+}
+
+function renderExamEditor() {
+  var x = A.exam || { id: '', title: 'امتحان', published: true };
+  var qs = A.questions || [];
+  var html = '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="backToExams()">‹ كل الامتحانات</button>' +
+    '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' +
+      '<div><h3 style="margin:0;font-size:16px">' + esc(x.title) + '</h3>' +
+      '<p style="margin:4px 0 0;font-size:12.5px;color:#64748b">' + qs.length + ' سؤال</p></div>' +
+      '<button class="btn btn-danger btn-sm" onclick="removeExam(\'' + esc(x.id) + '\')">حذف الامتحان</button>' +
+    '</div>' +
+    '<label class="toggle" style="margin-top:12px"><input type="checkbox"' + (x.published ? ' checked' : '') +
+      ' onchange="togglePublish(\'' + esc(x.id) + '\',this.checked)"> ظاهر للطلاب</label>' +
+    '</div>';
+
+  html += '<div class="section-head"><h3>إضافة سؤال</h3></div>' +
+    '<div class="card">' +
+      '<form onsubmit="addQuestion(event)">' +
+        '<div class="field"><label>نوع السؤال</label>' +
+          '<select id="q-type" onchange="switchQType()">' +
+            '<option value="mcq">اختيار من متعدد</option>' +
+            '<option value="short">إجابة قصيرة</option>' +
+          '</select></div>' +
+        '<div class="field"><label>نص السؤال</label>' +
+          '<textarea id="q-text" placeholder="مثال: ٢٥ + ١٧ = ؟" required></textarea></div>' +
+        '<div id="q-mcq">' +
+          '<div class="field"><label>الاختيارات (٢ على الأقل)</label>' +
+            '<input id="q-c0" type="text" placeholder="الاختيار ١" style="margin-bottom:8px">' +
+            '<input id="q-c1" type="text" placeholder="الاختيار ٢" style="margin-bottom:8px">' +
+            '<input id="q-c2" type="text" placeholder="الاختيار ٣ (اختياري)" style="margin-bottom:8px">' +
+            '<input id="q-c3" type="text" placeholder="الاختيار ٤ (اختياري)">' +
+          '</div>' +
+          '<div class="field"><label>الإجابة الصحيحة</label>' +
+            '<select id="q-correct"><option value="0">الاختيار ١</option><option value="1">الاختيار ٢</option>' +
+            '<option value="2">الاختيار ٣</option><option value="3">الاختيار ٤</option></select></div>' +
+        '</div>' +
+        '<div id="q-short" class="hidden">' +
+          '<div class="field"><label>الإجابة الصحيحة</label>' +
+            '<input id="q-sans" type="text" placeholder="مثال: 56"></div>' +
+          '<div class="field"><label>إجابات بديلة (اختياري)</label>' +
+            '<input id="q-alt" type="text" placeholder="افصل بينهم بـ | مثال: ٥٦|56.0">' +
+            '<div class="hint">بتتقبل زي ما هي، من غير حساسية للمسافات أو الأرقام العربية.</div></div>' +
+        '</div>' +
+        '<div class="field"><label>درجة السؤال</label>' +
+          '<input id="q-points" type="number" min="1" value="1" inputmode="numeric"></div>' +
+        '<button class="btn btn-primary" type="submit">إضافة السؤال</button>' +
+      '</form>' +
+    '</div>';
+
+  html += '<div class="section-head"><h3>الأسئلة (' + qs.length + ')</h3></div>';
+  if (!qs.length) html += '<div class="empty">لسه مفيش أسئلة. الامتحان مش هيظهر للطلاب غير لما تضيف سؤال.</div>';
+  qs.forEach(function (q, i) {
+    var ans = q.type === 'mcq'
+      ? (q.choices[Number(q.correct)] !== undefined ? q.choices[Number(q.correct)] : '—')
+      : q.correct + (q.alternatives ? ' (بدائل: ' + q.alternatives + ')' : '');
+    html += '<div class="q-item">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">' +
+        '<p class="q">' + (i + 1) + '. ' + esc(q.text) + '</p>' +
+        '<button class="btn btn-danger btn-sm" onclick="removeQuestion(\'' + esc(q.id) + '\')">حذف</button>' +
+      '</div>' +
+      '<p class="meta">' + (q.type === 'mcq' ? 'اختيار من متعدد' : 'إجابة قصيرة') + ' · ' + q.points + ' درجة' +
+        (q.type === 'mcq' && q.choices.length ? ' · ' + esc(q.choices.join(' / ')) : '') + '</p>' +
+      '<p class="ans">✓ الإجابة الصحيحة: ' + esc(ans) + '</p>' +
+    '</div>';
+  });
+  el('view').innerHTML = html;
+  switchQType();
+  window.scrollTo(0, 0);
+}
+
+function switchQType() {
+  var t = el('q-type');
+  if (!t) return;
+  var mcq = t.value === 'mcq';
+  el('q-mcq').classList.toggle('hidden', !mcq);
+  el('q-short').classList.toggle('hidden', mcq);
+}
+
+function backToExams() {
+  A.exam = null;
+  A.questions = [];
+  loadData();
+}
+
+function addQuestion(e) {
+  e.preventDefault();
+  var type = el('q-type').value;
+  var text = el('q-text').value.trim();
+  if (!text) { toast('اكتب نص السؤال'); return; }
+  var payload = { examId: A.exam.id, type: type, text: text, points: Number(el('q-points').value) || 1 };
+  if (type === 'mcq') {
+    payload.choices = [el('q-c0').value, el('q-c1').value, el('q-c2').value, el('q-c3').value]
+      .map(function (v) { return v.trim(); }).filter(function (v) { return v !== ''; });
+    payload.correct = Number(el('q-correct').value);
+  } else {
+    payload.correct = el('q-sans').value.trim();
+    payload.alternatives = el('q-alt').value.trim();
+    if (!payload.correct) { toast('اكتب الإجابة الصحيحة'); return; }
+  }
+  adminCall('addQuestion', payload).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أضيف السؤال'); return; }
+    toast('اتضاف السؤال');
+    loadQuestions(A.exam.id);
+  });
+}
+
+function removeQuestion(id) {
+  if (!confirm('حذف السؤال؟')) return;
+  adminCall('deleteQuestion', { questionId: id }).then(function () {
+    loadQuestions(A.exam.id);
+  });
+}
+
+function togglePublish(id, pub) {
+  adminCall('updateExam', { examId: id, published: pub }).then(function (r) {
+    if (!r || !r.ok) { toast('مش قادر أعدّل'); return; }
+    if (A.exam) A.exam.published = pub;
+    toast(pub ? 'بقى ظاهر للطلاب' : 'بقى مخفي');
+  });
+}
+
+function removeExam(id) {
+  if (!confirm('حذف الامتحان وكل أسئلته ونتايجه؟')) return;
+  adminCall('deleteExam', { examId: id }).then(function () {
+    A.exam = null;
+    toast('اتحذف');
+    loadData();
+  });
+}
+
+/* ---------- results ---------- */
+function renderResultsAdmin() {
+  var exams = (A.data && A.data.exams) || [];
+  var opts = '<option value="">كل الامتحانات</option>';
+  exams.forEach(function (x) { opts += '<option value="' + esc(x.id) + '">' + esc(x.title) + '</option>'; });
+
+  el('view').innerHTML =
+    '<div class="card"><div class="field" style="margin:0">' +
+      '<label>فلتر بالامتحان</label>' +
+      '<select id="res-filter" onchange="loadResults()">' + opts + '</select>' +
+    '</div></div>' +
+    '<div id="res-body"><div class="loader"><div class="spinner"></div></div></div>';
+  loadResults();
+}
+
+function loadResults() {
+  var examId = el('res-filter') ? el('res-filter').value : '';
+  adminCall('allResults', { examId: examId }).then(function (r) {
+    if (!r || !r.ok) { el('res-body').innerHTML = '<div class="empty">' + esc((r && r.error) || 'مش قادر أجيب النتائج') + '</div>'; return; }
+    var rows = r.results || [];
+    var html = '<div class="section-head"><h3>النتائج (' + rows.length + ')</h3></div>';
+    if (!rows.length) {
+      html += '<div class="empty">مفيش تسليمات لحد الآن.</div>';
+    } else {
+      html += '<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>الامتحان</th><th>الدرجة</th><th>%</th><th>التاريخ</th><th></th></tr></thead><tbody>';
+      rows.forEach(function (s) {
+        html += '<tr><td>' + esc(s.studentName) + '</td><td>' + esc(s.examTitle) + '</td>' +
+          '<td>' + s.score + '/' + s.max + '</td>' +
+          '<td><span class="badge ' + (s.percent >= 50 ? 'green' : 'red') + '">' + s.percent + '%</span></td>' +
+          '<td>' + fmtDateTime(s.date) + '</td>' +
+          '<td><button class="copy-btn" onclick="removeSubmission(\'' + esc(s.id) + '\')">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    el('res-body').innerHTML = html;
+  });
+}
+
+function removeSubmission(id) {
+  if (!confirm('حذف التسليم ده؟')) return;
+  adminCall('deleteSubmission', { submissionId: id }).then(function () {
+    loadResults();
+    loadData();
+  });
+}
+
+/* ---------- boot ---------- */
+(function () {
+  var saved = null;
+  try { saved = sessionStorage.getItem(AKEY); } catch (e) {}
+  if (saved) {
+    A.code = saved;
+    api('adminLogin', { adminCode: saved }).then(function (r) {
+      if (r && r.ok) openAdmin();
+      else { try { sessionStorage.removeItem(AKEY); } catch (e) {} }
+    }).catch(function () {});
+  }
+})();
