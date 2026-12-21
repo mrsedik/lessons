@@ -78,6 +78,11 @@ function yearBar() {
 
 function setYear(y) { A.year = y; setTab(A.tab); }
 
+function yearLabel() {
+  if (!A.year) return '';
+  return A.year === '__none' ? 'بدون صف' : A.year;
+}
+
 function byYear(list) {
   if (!A.year) return list || [];
   if (A.year === '__none') return (list || []).filter(function (x) { return !x.year; });
@@ -196,7 +201,7 @@ function renderStudents() {
     '</form></div>';
 
   html += '<div class="section-head"><h3>الطلاب (' + students.length + ')' +
-    (A.year ? ' — ' + A.year : '') + '</h3></div>';
+    (yearLabel() ? ' — ' + yearLabel() : '') + '</h3></div>';
   if (!students.length) {
     html += '<div class="empty">لسه مفيش طلاب. ضيف أول طالب من الفورم فوق.</div>';
   }
@@ -299,7 +304,7 @@ function renderLessonsAdmin() {
     '</form></div>';
 
   html += '<div class="section-head"><h3>الدروس (' + lessons.length + ')' +
-    (A.year ? ' — ' + A.year : '') + '</h3></div>';
+    (yearLabel() ? ' — ' + yearLabel() : '') + '</h3></div>';
   if (!lessons.length) html += '<div class="empty">لسه مفيش دروس.</div>';
   lessons.forEach(function (l, i) {
     html += '<div class="card" style="padding:14px">' +
@@ -355,7 +360,7 @@ function renderExamsAdmin() {
     '</form></div>';
 
   html += '<div class="section-head"><h3>الامتحانات (' + exams.length + ')' +
-    (A.year ? ' — ' + A.year : '') + '</h3></div>';
+    (yearLabel() ? ' — ' + yearLabel() : '') + '</h3></div>';
   if (!exams.length) html += '<div class="empty">لسه مفيش امتحانات.</div>';
   exams.forEach(function (x) {
     html += '<div class="list-item" onclick="openExam(\'' + esc(x.id) + '\')">' +
