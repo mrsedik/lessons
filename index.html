@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -126,7 +126,7 @@
   <main class="wrap main" id="parent-view"></main>
 </section>
 
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <script>
 /* ================== حالة التطبيق ================== */
 var S = {
@@ -281,6 +281,23 @@ function renderLessons() {
   el('view').innerHTML = html;
 }
 
+function loadLessonPages(id) {
+  api('lessonPages', { code: S.code, lessonId: id }).then(function (r) {
+    var box = document.getElementById('lesson-pages');
+    if (!box) return;
+    if (!r || !r.ok) {
+      box.innerHTML = '<p class="video-cap">' + esc((r && r.error) || 'مش قادر أحمّل الشرح') + '</p>';
+      return;
+    }
+    box.innerHTML = (r.pages || []).map(function (p, i) {
+      return '<img class="memo-page" src="data:image/jpeg;base64,' + p.data + '" alt="صفحة ' + (i + 1) + '">';
+    }).join('');
+  }).catch(function () {
+    var box = document.getElementById('lesson-pages');
+    if (box) box.innerHTML = '<p class="video-cap">مش قادر أحمّل الشرح. جرّب تاني.</p>';
+  });
+}
+
 function openLesson(id) {
   var lessons = (S.home && S.home.lessons) || [];
   var l = null;
@@ -300,6 +317,7 @@ function openLesson(id) {
   var body = l.content
     ? '<div class="lesson-body">' + l.content + '</div>'
     : (l.desc ? '<p style="color:#334155;font-size:14.5px;margin:14px 0 0;line-height:1.9">' + esc(l.desc) + '</p>' : '');
+  var pagesBox = l.hasPages ? '<div id="lesson-pages" class="lesson-pages"><div class="loader"><div class="spinner"></div></div></div>' : '';
   var examBtn = l.examId
     ? '<button class="btn btn-primary" style="margin-top:18px" onclick="startExam(\'' + esc(l.examId) + '\')">امتحان الدرس ✎</button>'
     : '<p class="video-cap" style="margin-top:16px">امتحان الدرس هيتضاف قريب</p>';
@@ -310,8 +328,10 @@ function openLesson(id) {
       (l.desc ? '<p style="color:#64748b;font-size:13px;margin:0 0 14px">' + esc(l.desc) + '</p>' : '') +
       media +
       body +
+      pagesBox +
       examBtn +
     '</div>';
+  if (l.hasPages) loadLessonPages(l.id);
   window.scrollTo(0, 0);
 }
 

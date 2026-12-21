@@ -271,3 +271,6 @@ details.help li b{color:var(--primary-dark)}
 .lesson-body h3{font-size:15.5px;font-weight:800;color:#0f766e;margin:18px 0 6px}
 .lesson-body p{margin:0 0 10px}
 .video-cap{font-size:12px;font-weight:800;color:#64748b;margin:16px 0 6px}
+
+.lesson-pages{margin-top:16px}
+.memo-page{display:block;width:100%;height:auto;border:1px solid #e2e8f0;border-radius:10px;margin:0 0 12px;background:#fff}
