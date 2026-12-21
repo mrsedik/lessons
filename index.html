@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -37,24 +37,36 @@
         <label for="st-name">اسمك</label>
         <input id="st-name" type="text" placeholder="اكتب اسمك زي ما المستر سجّله" autocomplete="name" required>
       </div>
-      <div class="field">
-        <label for="st-code">الكود</label>
-        <input id="st-code" class="code-input" type="text" placeholder="اكتب الكود هنا (S-XXXXXX)" autocomplete="off"
-               autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
+      <div class="code-box">
+        <label for="st-code">اكتب الكود</label>
+        <div class="code-row">
+          <input id="st-code" class="code-input" type="text" placeholder="S-XXXXXX" autocomplete="off"
+                 autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
+          <button type="button" class="paste-btn" onclick="pasteCode('st-code')">لصق</button>
+        </div>
         <div class="hint">الكود خدته من مستر سيد في الحصة.</div>
+        <button type="button" class="link-btn" id="code-fallback-st" onclick="promptCode('st-code')">
+          مش شايف خانة الكود؟ اضغط هنا
+        </button>
       </div>
-      <button class="btn btn-primary" id="st-submit" type="submit">دخول</button>
+      <button class="btn btn-primary" id="st-submit" type="submit" disabled>دخول</button>
       <p id="login-status" class="hint" style="display:none;text-align:center;margin-top:10px"></p>
     </form>
 
     <form id="form-parent" class="hidden" onsubmit="doParentLogin(event)">
-      <div class="field">
-        <label for="pr-code">كود ولي الأمر</label>
-        <input id="pr-code" class="code-input" type="text" placeholder="اكتب كود ولي الأمر (P-XXXXXX)" autocomplete="off"
-               autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
+      <div class="code-box">
+        <label for="pr-code">اكتب كود ولي الأمر</label>
+        <div class="code-row">
+          <input id="pr-code" class="code-input" type="text" placeholder="P-XXXXXX" autocomplete="off"
+                 autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
+          <button type="button" class="paste-btn" onclick="pasteCode('pr-code')">لصق</button>
+        </div>
         <div class="hint">بتشوف نتائج ابنك بس.</div>
+        <button type="button" class="link-btn" id="code-fallback-pr" onclick="promptCode('pr-code')">
+          مش شايف خانة الكود؟ اضغط هنا
+        </button>
       </div>
-      <button class="btn btn-primary" id="pr-submit" type="submit">دخول</button>
+      <button class="btn btn-primary" id="pr-submit" type="submit" disabled>دخول</button>
     </form>
   </div>
 
@@ -114,7 +126,7 @@
   <main class="wrap main" id="parent-view"></main>
 </section>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script>
 /* ================== حالة التطبيق ================== */
 var S = {
@@ -524,6 +536,10 @@ function openParentApp(r) {
     }).catch(function () {});
   }
 })();
+</script>
+<script>
+watchCodeField('st-code', 'st-submit', 'code-fallback-st');
+watchCodeField('pr-code', 'pr-submit', 'code-fallback-pr');
 </script>
 </body>
 </html>
