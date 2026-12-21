@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة دروس Mr Sedik</title>
+<script>
+(function () {
+  var p = location.pathname.replace(/\/+$/, '');
+  var m = p.match(/^(.*)\/admin(\.html)?$/i);
+  if (m) { location.replace(m[1] + '/admin.html'); return; }
+  if (/\/admin$/i.test(p)) { location.replace('/admin.html'); return; }
+  setTimeout(function () { location.replace('/lessons/'); }, 1500);
+})();
+</script>
+<style>
+body{font-family:system-ui,Tahoma,sans-serif;background:#f1f5f9;color:#0f172a;text-align:center;padding:40px 20px}
+a{color:#0f766e;font-weight:800}
+</style>
+</head>
+<body>
+  <h2>الصفحة مش موجودة</h2>
+  <p>بنوديك على المكان الصح...</p>
+  <p><a href="/lessons/">صفحة الطلاب</a> · <a href="/lessons/admin.html">لوحة تحكم المدرس</a></p>
+</body>
+</html>
