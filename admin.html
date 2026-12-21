@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -26,13 +26,20 @@
   <div class="card" style="margin-top:22px">
     <div class="alert" id="login-error"></div>
     <form onsubmit="doAdminLogin(event)">
-      <div class="field">
-        <label for="ad-code" style="font-size:14.5px">اكتب كود الإدارة هنا</label>
-        <input id="ad-code" class="code-input" type="text" placeholder="MS-XXXXXX (مثال)" autocomplete="off"
-               autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
+      <div class="code-box">
+        <label for="ad-code">اكتب كود الإدارة</label>
+        <div class="code-row">
+          <input id="ad-code" class="code-input" type="text" placeholder="MS-XXXXXX" autocomplete="off"
+                 autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text"
+                 autofocus required>
+          <button type="button" class="paste-btn" onclick="pasteCode('ad-code')">لصق</button>
+        </div>
         <div class="hint">الكود ده سري — متديهوش لحد.</div>
+        <button type="button" class="link-btn" id="code-fallback" onclick="promptCode('ad-code')">
+          مش شايف خانة الكود؟ اضغط هنا واكتبه في الرسالة
+        </button>
       </div>
-      <button class="btn btn-primary" id="ad-submit" type="submit">دخول</button>
+      <button class="btn btn-primary" id="ad-submit" type="submit" disabled>دخول</button>
       <p id="login-status" class="hint" style="display:none;text-align:center;margin-top:10px"></p>
     </form>
   </div>
@@ -63,7 +70,8 @@
   </div>
 </section>
 
-<script src="app.js?v=5"></script>
-<script src="admin.js?v=5"></script>
+<script src="app.js?v=6"></script>
+<script src="admin.js?v=6"></script>
+<script>watchCodeField("ad-code","ad-submit","code-fallback");</script>
 </body>
 </html>
