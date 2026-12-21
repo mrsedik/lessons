@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -126,7 +126,7 @@
   <main class="wrap main" id="parent-view"></main>
 </section>
 
-<script src="app.js?v=11"></script>
+<script src="app.js?v=13"></script>
 <script>
 /* ================== حالة التطبيق ================== */
 var S = {
@@ -287,18 +287,30 @@ function openLesson(id) {
   for (var i = 0; i < lessons.length; i++) if (lessons[i].id === id) l = lessons[i];
   if (!l) return;
   S.lesson = l;
-  var vid = ytId(l.youtubeId);
-  var media = vid
-    ? '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + vid +
+  var vids = [l.youtubeId, l.youtubeId2].filter(Boolean);
+  var media = vids.map(function (v, i) {
+    var vid = ytId(v);
+    if (!vid) return '';
+    return (i ? '<p class="video-cap">الشرح بالإنجليزي</p>' : '') +
+      '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + vid +
       '?rel=0&modestbranding=1&playsinline=1" title="' + esc(l.title) +
-      '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>'
-    : '<div class="video-fallback">فيديو الدرس هيتضاف قريب</div>';
+      '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+  }).join('');
+  if (!media) media = '<div class="video-fallback">فيديو الدرس هيتضاف قريب</div>';
+  var body = l.content
+    ? '<div class="lesson-body">' + l.content + '</div>'
+    : (l.desc ? '<p style="color:#334155;font-size:14.5px;margin:14px 0 0;line-height:1.9">' + esc(l.desc) + '</p>' : '');
+  var examBtn = l.examId
+    ? '<button class="btn btn-primary" style="margin-top:18px" onclick="startExam(\'' + esc(l.examId) + '\')">امتحان الدرس ✎</button>'
+    : '<p class="video-cap" style="margin-top:16px">امتحان الدرس هيتضاف قريب</p>';
   el('view').innerHTML =
     '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="go(\'lessons\')">‹ كل الدروس</button>' +
     '<div class="card">' +
-      '<h2 class="card-title" style="margin-bottom:12px">' + esc(l.title) + '</h2>' +
+      '<h2 class="card-title" style="margin-bottom:4px">' + esc(l.title) + '</h2>' +
+      (l.desc ? '<p style="color:#64748b;font-size:13px;margin:0 0 14px">' + esc(l.desc) + '</p>' : '') +
       media +
-      (l.desc ? '<p style="color:#334155;font-size:14.5px;margin:14px 0 0;line-height:1.9">' + esc(l.desc) + '</p>' : '') +
+      body +
+      examBtn +
     '</div>';
   window.scrollTo(0, 0);
 }
