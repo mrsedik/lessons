@@ -6,14 +6,17 @@ var AKEY = 'ms_admin_v1';
 /* ---------- login ---------- */
 function doAdminLogin(e) {
   e.preventDefault();
-  var code = el('ad-code').value.trim().toUpperCase();
-  if (!code) return;
+  var code = cleanCode(el('ad-code').value);
+  var box = el('login-error');
+  box.classList.remove('show');
+  if (!code) { box.textContent = 'اكتب كود الإدارة الأول.'; box.classList.add('show'); return; }
   var btn = el('ad-submit');
-  btn.disabled = true; btn.textContent = 'بيدخل...';
+  btn.disabled = true; btn.textContent = 'بيتأكد من الكود...';
+  var slow = setTimeout(function () { slowNotice(true); }, 5000);
   api('adminLogin', { adminCode: code }).then(function (r) {
+    clearTimeout(slow); slowNotice(false);
     btn.disabled = false; btn.textContent = 'دخول';
     if (!r || !r.ok) {
-      var box = el('login-error');
       box.textContent = (r && r.error) || 'كود الإدارة غير صحيح.';
       box.classList.add('show');
       return;
@@ -22,9 +25,9 @@ function doAdminLogin(e) {
     try { sessionStorage.setItem(AKEY, code); } catch (err) {}
     openAdmin();
   }).catch(function (err) {
+    clearTimeout(slow); slowNotice(false);
     btn.disabled = false; btn.textContent = 'دخول';
-    var box = el('login-error');
-    box.textContent = err.message || 'مشكلة في الاتصال.';
+    box.textContent = (err && err.message) ? err.message : 'مشكلة في الاتصال. جرب تاني.';
     box.classList.add('show');
   });
 }

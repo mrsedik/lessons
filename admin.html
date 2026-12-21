@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -29,10 +29,11 @@
       <div class="field">
         <label for="ad-code">كود الإدارة</label>
         <input id="ad-code" class="code-input" type="text" placeholder="MS-XXXXXX" autocomplete="off"
-               autocapitalize="characters" spellcheck="false" required>
+               autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
         <div class="hint">الكود ده سري — متديهوش لحد.</div>
       </div>
       <button class="btn btn-primary" id="ad-submit" type="submit">دخول</button>
+      <p id="login-status" class="hint" style="display:none;text-align:center;margin-top:10px"></p>
     </form>
   </div>
   <p class="note">لو نسيت كود الإدارة، افتح Google Sheet الخاص بالمنصة وشوف صف <b>ADMIN_CODE</b> في شيت <b>config</b>.</p>
@@ -62,7 +63,7 @@
   </div>
 </section>
 
-<script src="app.js?v=3"></script>
-<script src="admin.js?v=2"></script>
+<script src="app.js?v=4"></script>
+<script src="admin.js?v=4"></script>
 </body>
 </html>

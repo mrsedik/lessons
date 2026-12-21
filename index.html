@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -40,17 +40,18 @@
       <div class="field">
         <label for="st-code">الكود</label>
         <input id="st-code" class="code-input" type="text" placeholder="S-XXXXXX" autocomplete="off"
-               autocapitalize="characters" spellcheck="false" required>
+               autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
         <div class="hint">الكود خدته من مستر سيد في الحصة.</div>
       </div>
       <button class="btn btn-primary" id="st-submit" type="submit">دخول</button>
+      <p id="login-status" class="hint" style="display:none;text-align:center;margin-top:10px"></p>
     </form>
 
     <form id="form-parent" class="hidden" onsubmit="doParentLogin(event)">
       <div class="field">
         <label for="pr-code">كود ولي الأمر</label>
         <input id="pr-code" class="code-input" type="text" placeholder="P-XXXXXX" autocomplete="off"
-               autocapitalize="characters" spellcheck="false" required>
+               autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
         <div class="hint">بتشوف نتائج ابنك بس.</div>
       </div>
       <button class="btn btn-primary" id="pr-submit" type="submit">دخول</button>
@@ -113,7 +114,7 @@
   <main class="wrap main" id="parent-view"></main>
 </section>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 <script>
 /* ================== حالة التطبيق ================== */
 var S = {
@@ -164,11 +165,14 @@ function loginError(msg) {
 function doStudentLogin(e) {
   e.preventDefault();
   var name = el('st-name').value.trim();
-  var code = el('st-code').value.trim().toUpperCase();
+  var code = cleanCode(el('st-code').value);
   if (!name || !code) return;
   var btn = el('st-submit');
-  btn.disabled = true; btn.textContent = 'بيدخل...';
+  el('login-error').classList.remove('show');
+  btn.disabled = true; btn.textContent = 'بيتأكد من الكود...';
+  var slow = setTimeout(function () { slowNotice(true); }, 5000);
   api('studentLogin', { name: name, code: code }).then(function (r) {
+    clearTimeout(slow); slowNotice(false);
     btn.disabled = false; btn.textContent = 'دخول';
     if (!r || !r.ok) { loginError((r && r.error) || 'مش قادر أدخلك. جرب تاني.'); return; }
     S.role = 'student'; S.code = r.code || code; S.name = r.student.name;
@@ -176,6 +180,7 @@ function doStudentLogin(e) {
     saveSession();
     openStudentApp();
   }).catch(function (err) {
+    clearTimeout(slow); slowNotice(false);
     btn.disabled = false; btn.textContent = 'دخول';
     loginError(err.message || 'مشكلة في الاتصال. جرب تاني.');
   });
@@ -183,11 +188,14 @@ function doStudentLogin(e) {
 
 function doParentLogin(e) {
   e.preventDefault();
-  var code = el('pr-code').value.trim().toUpperCase();
+  var code = cleanCode(el('pr-code').value);
   if (!code) return;
   var btn = el('pr-submit');
-  btn.disabled = true; btn.textContent = 'بيدخل...';
+  el('login-error').classList.remove('show');
+  btn.disabled = true; btn.textContent = 'بيتأكد من الكود...';
+  var slow = setTimeout(function () { slowNotice(true); }, 5000);
   api('parentLogin', { code: code }).then(function (r) {
+    clearTimeout(slow); slowNotice(false);
     btn.disabled = false; btn.textContent = 'دخول';
     if (!r || !r.ok) { loginError((r && r.error) || 'الكود غير صحيح.'); return; }
     S.role = 'parent'; S.code = code; S.name = r.child.name;
@@ -195,6 +203,7 @@ function doParentLogin(e) {
     saveSession();
     openParentApp(r);
   }).catch(function (err) {
+    clearTimeout(slow); slowNotice(false);
     btn.disabled = false; btn.textContent = 'دخول';
     loginError(err.message || 'مشكلة في الاتصال. جرب تاني.');
   });

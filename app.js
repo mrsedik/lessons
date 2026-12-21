@@ -5,18 +5,40 @@ var API_URL = 'https://script.google.com/macros/s/AKfycby2tSibeosy4RR6W0MdFpjDk8
 function api(action, data) {
   var payload = Object.assign({ action: action }, data || {});
   var body = JSON.stringify(payload);
-  return fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: body,
-    redirect: 'follow'
-  }).then(function (res) {
-    return res.text();
-  }).then(function (txt) {
-    try { return JSON.parse(txt); }
-    catch (e) { throw new Error('رد غير متوقع من السيرفر'); }
-  }).catch(function () {
-    return jsonp(payload);
+  return fetchWithTimeout(body, 20000)
+    .then(function (txt) { return JSON.parse(txt); })
+    .catch(function () {
+      return jsonp(payload).catch(function () {
+        throw new Error('مش قادر أوصل للسيرفر. اتأكد من النت وجرب تاني.');
+      });
+    });
+}
+
+function fetchWithTimeout(body, ms) {
+  return new Promise(function (resolve, reject) {
+    var done = false;
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (done) return;
+      done = true;
+      if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+      reject(new Error('timeout'));
+    }, ms);
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body,
+      redirect: 'follow',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return res.text();
+    }).then(function (t) {
+      if (done) return;
+      done = true; clearTimeout(timer); resolve(t);
+    }).catch(function (e) {
+      if (done) return;
+      done = true; clearTimeout(timer); reject(e);
+    });
   });
 }
 
@@ -25,7 +47,7 @@ function jsonp(payload) {
     var cb = 'cb_' + Math.random().toString(36).slice(2);
     var script = document.createElement('script');
     var timer = setTimeout(function () {
-      cleanup(); reject(new Error('مش قادر أوصل للسيرفر. اتأكد من النت وجرب تاني.'));
+      cleanup(); reject(new Error('timeout'));
     }, 25000);
     function cleanup() {
       clearTimeout(timer);
@@ -33,7 +55,7 @@ function jsonp(payload) {
       if (script.parentNode) script.parentNode.removeChild(script);
     }
     window[cb] = function (data) { cleanup(); resolve(data); };
-    script.onerror = function () { cleanup(); reject(new Error('مش قادر أوصل للسيرفر. جرب تاني.')); };
+    script.onerror = function () { cleanup(); reject(new Error('jsonp error')); };
     script.src = API_URL + '?callback=' + cb + '&payload=' + encodeURIComponent(JSON.stringify(payload));
     document.body.appendChild(script);
   });
@@ -41,6 +63,19 @@ function jsonp(payload) {
 
 /* ---------- helpers ---------- */
 function el(id) { return document.getElementById(id); }
+
+function cleanCode(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/[\s\u200b-\u200f\u202a-\u202e\ufeff]/g, '')
+    .toUpperCase();
+}
+
+function slowNotice(show, msg) {
+  var s = el('login-status');
+  if (!s) return;
+  if (show) { s.textContent = msg || 'بيتم الاتصال بالسيرفر... أول مرة ممكن ياخد ١٠ ثواني.'; s.style.display = 'block'; }
+  else { s.style.display = 'none'; s.textContent = ''; }
+}
 
 function esc(s) {
   return String(s === null || s === undefined ? '' : s)
