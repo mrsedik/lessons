@@ -402,7 +402,7 @@ function renderResult() {
       '<div class="ring" style="--pct:' + r.percent + ';--ring-c:' + color + '"><b>' + r.percent + '<small>%</small></b></div>' +
       '<h2>' + scoreMessage(r.percent) + '</h2>' +
       '<p>' + esc(r.examTitle) + '</p>' +
-      '<p style="margin-top:8px;font-size:15px;color:#0f172a;font-weight:800">' + r.score + ' من ' + r.max + ' درجة</p>' +
+      '<p style="margin-top:8px;font-size:15px;color:#0f172a;font-weight:800">الدرجة: ' + r.score + ' من ' + r.max + '</p>' +
     '</div>' +
     '<div class="section-head"><h3>تصحيح الأسئلة</h3></div>' +
     review +
@@ -427,14 +427,14 @@ function renderResults() {
     if (!rows.length) {
       html += '<div class="empty">لسه ماحلّتش أي امتحان.<br>ابدأ من تاب الامتحانات.</div>';
     } else {
-      html += '<div class="table-wrap"><table><thead><tr><th>الامتحان</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th></tr></thead><tbody>';
       rows.forEach(function (s) {
-        html += '<tr><td>' + esc(s.examTitle) + '</td>' +
-          '<td>' + s.score + '/' + s.max + '</td>' +
-          '<td><span class="badge ' + (s.percent >= 50 ? 'green' : 'red') + '">' + s.percent + '%</span></td>' +
-          '<td>' + fmtDate(s.date) + '</td></tr>';
+        var good = s.percent >= 50;
+        html += '<div class="list-item" style="cursor:default">' +
+          '<div class="ico" style="background:' + (good ? '#dcfce7' : '#fee2e2') + ';color:' +
+            (good ? '#15803d' : '#b91c1c') + '">' + s.percent + '%</div>' +
+          '<div style="min-width:0"><h3>' + esc(s.examTitle) + '</h3>' +
+          '<p>' + s.score + ' من ' + s.max + ' · ' + fmtDate(s.date) + '</p></div></div>';
       });
-      html += '</tbody></table></div>';
     }
     el('view').innerHTML = html;
   }).catch(function (e) {
@@ -483,13 +483,14 @@ function openParentApp(r) {
   if (!rows.length) {
     html += '<div class="empty">مفيش درجات مسجلة لحد الآن.</div>';
   } else {
-    html += '<div class="table-wrap"><table><thead><tr><th>الامتحان</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th></tr></thead><tbody>';
     rows.forEach(function (s) {
-      html += '<tr><td>' + esc(s.examTitle) + '</td><td>' + s.score + '/' + s.max + '</td>' +
-        '<td><span class="badge ' + (s.percent >= 50 ? 'green' : 'red') + '">' + s.percent + '%</span></td>' +
-        '<td>' + fmtDate(s.date) + '</td></tr>';
+      var good = s.percent >= 50;
+      html += '<div class="list-item" style="cursor:default">' +
+        '<div class="ico" style="background:' + (good ? '#dcfce7' : '#fee2e2') + ';color:' +
+          (good ? '#15803d' : '#b91c1c') + '">' + s.percent + '%</div>' +
+        '<div style="min-width:0"><h3>' + esc(s.examTitle) + '</h3>' +
+        '<p>' + s.score + ' من ' + s.max + ' · ' + fmtDate(s.date) + '</p></div></div>';
     });
-    html += '</tbody></table></div>';
   }
   html += '<p class="note">بتشوف نتائج ' + esc(r.child.name) + ' بس — مفيش أي بيانات عن أي طالب تاني.</p>';
   el('parent-view').innerHTML = html;

@@ -171,7 +171,7 @@ function renderStudents() {
         '</div>' +
         '<button class="btn btn-danger btn-sm" onclick="removeStudent(\'' + esc(s.id) + '\',\'' + esc(s.name) + '\')">حذف</button>' +
       '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px">' +
+      '<div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;margin-top:6px">' +
         '<div><div style="color:#64748b;font-size:11.5px">كود الطالب</div>' +
           '<span class="code-pill">' + esc(s.code) + '</span>' +
           '<button class="copy-btn" onclick="copyText(\'' + esc(s.code) + '\')">نسخ</button></div>' +
@@ -483,15 +483,16 @@ function loadResults() {
     if (!rows.length) {
       html += '<div class="empty">مفيش تسليمات لحد الآن.</div>';
     } else {
-      html += '<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>الامتحان</th><th>الدرجة</th><th>%</th><th>التاريخ</th><th></th></tr></thead><tbody>';
       rows.forEach(function (s) {
-        html += '<tr><td>' + esc(s.studentName) + '</td><td>' + esc(s.examTitle) + '</td>' +
-          '<td>' + s.score + '/' + s.max + '</td>' +
-          '<td><span class="badge ' + (s.percent >= 50 ? 'green' : 'red') + '">' + s.percent + '%</span></td>' +
-          '<td>' + fmtDateTime(s.date) + '</td>' +
-          '<td><button class="copy-btn" onclick="removeSubmission(\'' + esc(s.id) + '\')">حذف</button></td></tr>';
+        html += '<div class="card" style="padding:14px;margin-bottom:10px">' +
+          '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
+            '<div style="min-width:0"><h3 style="margin:0;font-size:15px">' + esc(s.studentName) + '</h3>' +
+            '<p style="margin:3px 0 0;font-size:12.5px;color:#64748b">' + esc(s.examTitle) + ' · ' + fmtDateTime(s.date) + '</p></div>' +
+            '<span class="badge ' + (s.percent >= 50 ? 'green' : 'red') + '">' + s.score + '/' + s.max + ' · ' + s.percent + '%</span>' +
+          '</div>' +
+          '<button class="btn btn-danger btn-sm" style="margin-top:10px" onclick="removeSubmission(\'' + esc(s.id) + '\')">حذف التسليم</button>' +
+        '</div>';
       });
-      html += '</tbody></table></div>';
     }
     el('res-body').innerHTML = html;
   });
