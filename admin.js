@@ -215,6 +215,8 @@ function renderStudents() {
           '<span class="code-pill">' + esc(s.parentCode) + '</span>' +
           '<button class="copy-btn" onclick="copyText(\'' + esc(s.parentCode) + '\')">نسخ</button></div>' +
       '</div>' +
+      '<div class="field" style="margin:10px 0 0"><label style="font-size:11.5px">الصف</label>' +
+        '<select onchange="changeStudentYear(\'' + esc(s.id) + '\', this.value)">' + yearOptions(s.year) + '</select></div>' +
       '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">' +
         '<button class="btn btn-ghost btn-sm" onclick="newCodes(\'' + esc(s.id) + '\')">أكواد جديدة</button>' +
         '<button class="btn btn-ghost btn-sm" onclick="toggleStudent(\'' + esc(s.id) + '\',' + (!s.active) + ')">' +
@@ -242,6 +244,14 @@ function removeStudent(id, name) {
   adminCall('deleteStudent', { studentId: id }).then(function (r) {
     if (!r || !r.ok) { toast('مش قادر أحذف'); return; }
     toast('اتحذف');
+    loadData();
+  });
+}
+
+function changeStudentYear(id, year) {
+  adminCall('updateStudent', { studentId: id, year: year }).then(function (r) {
+    if (!r || !r.ok) { toast('مش قادر أغيّر الصف'); return; }
+    toast('الصف اتغيّر لـ ' + year);
     loadData();
   });
 }
