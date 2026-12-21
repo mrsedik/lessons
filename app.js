@@ -131,3 +131,54 @@ function scoreMessage(p) {
   if (p >= 50) return 'كويس، محتاج مراجعة بسيطة 📚';
   return 'متزعلش، راجع الدرس وجرب تاني 🌱';
 }
+
+/* ---------- code entry helpers ---------- */
+function codeField(id) { return document.getElementById(id); }
+
+function syncSubmitState(inputId, btnId) {
+  var i = codeField(inputId), b = document.getElementById(btnId);
+  if (!i || !b) return;
+  b.disabled = String(i.value || '').trim().length < 4;
+}
+
+function pasteCode(id) {
+  var input = codeField(id);
+  if (!input) return;
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    navigator.clipboard.readText().then(function (t) {
+      if (t) { input.value = t.trim(); input.dispatchEvent(new Event('input')); }
+      input.focus();
+      toast('اتلصق');
+    }).catch(function () {
+      input.focus();
+      toast('اضغط مطوّل على الخانة واختار لصق');
+    });
+  } else {
+    input.focus();
+    toast('اضغط مطوّل على الخانة واختار لصق');
+  }
+}
+
+function promptCode(id) {
+  var v = prompt('اكتب الكود هنا:');
+  if (v === null) return;
+  var input = codeField(id);
+  if (input) {
+    input.value = v.trim();
+    input.dispatchEvent(new Event('input'));
+  }
+}
+
+function watchCodeField(inputId, btnId, fallbackId) {
+  var input = codeField(inputId);
+  if (!input) return;
+  input.addEventListener('input', function () { syncSubmitState(inputId, btnId); });
+  syncSubmitState(inputId, btnId);
+  setTimeout(function () {
+    var r = input.getBoundingClientRect();
+    if (!r || r.height < 12 || r.width < 40) {
+      var f = document.getElementById(fallbackId);
+      if (f) { f.style.color = '#b91c1c'; f.style.fontSize = '14px'; }
+    }
+  }, 800);
+}
