@@ -68,6 +68,7 @@ function years() { return (A.data && A.data.years) || ['Year 1', 'Year 2', 'Year
 function yearBar() {
   var html = '<div class="year-bar">';
   html += '<button class="year-chip' + (A.year === '' ? ' active' : '') + '" onclick="setYear(\'\')">كل الصفوف</button>';
+  html += '<button class="year-chip' + (A.year === '__none' ? ' active' : '') + '" onclick="setYear(\'__none\')">بدون صف</button>';
   years().forEach(function (y) {
     html += '<button class="year-chip' + (A.year === y ? ' active' : '') + '" onclick="setYear(\'' + y + '\')">' + y + '</button>';
   });
@@ -79,12 +80,14 @@ function setYear(y) { A.year = y; setTab(A.tab); }
 
 function byYear(list) {
   if (!A.year) return list || [];
+  if (A.year === '__none') return (list || []).filter(function (x) { return !x.year; });
   return (list || []).filter(function (x) { return x.year === A.year; });
 }
 
 function yearOptions(selected) {
-  var sel = selected || A.year || 'Year 4';
-  return years().map(function (y) {
+  var sel = (selected === undefined || selected === null) ? (A.year && A.year !== '__none' ? A.year : 'Year 4') : selected;
+  var html = '<option value=""' + (sel === '' ? ' selected' : '') + '>بدون صف (محددش)</option>';
+  return html + years().map(function (y) {
     return '<option value="' + y + '"' + (y === sel ? ' selected' : '') + '>' + y + '</option>';
   }).join('');
 }
@@ -185,6 +188,8 @@ function renderStudents() {
     '<form onsubmit="addStudent(event)">' +
       '<div class="field"><label>اسم الطالب</label>' +
       '<input id="new-st-name" type="text" placeholder="مثال: أحمد محمد" required></div>' +
+      '<div class="field"><label>اليوم والوقت (اختياري)</label>' +
+      '<input id="new-st-slot" placeholder="Sunday 15:30"></div>' +
       '<div class="field"><label>الصف</label>' +
       '<select id="new-st-year">' + yearOptions() + '</select></div>' +
       '<button class="btn btn-primary" type="submit">إضافة طالب</button>' +
@@ -215,6 +220,7 @@ function renderStudents() {
           '<span class="code-pill">' + esc(s.parentCode) + '</span>' +
           '<button class="copy-btn" onclick="copyText(\'' + esc(s.parentCode) + '\')">نسخ</button></div>' +
       '</div>' +
+      (s.slot ? '<p class="card-sub" style="margin:8px 0 0;font-weight:700;color:#0f766e">' + esc(s.slot) + '</p>' : '') +
       '<div class="field" style="margin:10px 0 0"><label style="font-size:11.5px">الصف</label>' +
         '<select onchange="changeStudentYear(\'' + esc(s.id) + '\', this.value)">' + yearOptions(s.year) + '</select></div>' +
       '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">' +
@@ -232,7 +238,9 @@ function addStudent(e) {
   var name = el('new-st-name').value.trim();
   var year = el('new-st-year') ? el('new-st-year').value : '';
   if (name.length < 2) { toast('اكتب اسم الطالب'); return; }
-  adminCall('addStudent', { name: name, year: year }).then(function (r) {
+  var slotEl = document.getElementById('new-st-slot');
+  var slot = slotEl ? slotEl.value : '';
+  adminCall('addStudent', { name: name, year: year, slot: slot }).then(function (r) {
     if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أضيف'); return; }
     toast('اتضاف: ' + r.student.name + ' (' + r.student.year + ') — كود ' + r.student.code);
     loadData();

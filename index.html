@@ -126,7 +126,7 @@
   <main class="wrap main" id="parent-view"></main>
 </section>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=11"></script>
 <script>
 /* ================== حالة التطبيق ================== */
 var S = {
@@ -239,8 +239,11 @@ function openStudentApp() {
   el('screen-app').classList.remove('hidden');
   el('st-title').textContent = 'أهلاً ' + S.name;
   el('st-avatar').textContent = (S.name || 'ط').trim().charAt(0);
-  var yr = (S.home && S.home.student && S.home.student.year) || '';
-  if (el('st-sub')) el('st-sub').textContent = (yr ? yr + ' · ' : '') + 'منصة دروس الرياضيات';
+  var st = (S.home && S.home.student) || {};
+  var bits = [];
+  if (st.slot) bits.push(st.slot);
+  if (st.year) bits.push(st.year);
+  if (el('st-sub')) el('st-sub').textContent = (bits.length ? bits.join(' · ') + ' · ' : '') + 'منصة دروس الرياضيات';
   go(S.view || 'lessons');
 }
 
@@ -262,7 +265,10 @@ function renderLessons() {
   var lessons = (S.home && S.home.lessons) || [];
   var html = '';
   if (!lessons.length) {
-    html = '<div class="empty">لسه مفيش دروس لصفك.<br>هتلاقي الدروس هنا أول ما مستر سيد يضيفها.</div>';
+    var ny = S.home && S.home.student && S.home.student.noYear;
+    html = ny
+      ? '<div class="empty">صفك لسه متحددش عند مستر سيد.<br>كلّمه يحدد صفك وتشوف دروسك هنا.</div>'
+      : '<div class="empty">لسه مفيش دروس لصفك.<br>هتلاقي الدروس هنا أول ما مستر سيد يضيفها.</div>';
   } else {
     lessons.forEach(function (l, i) {
       html += '<div class="list-item" onclick="openLesson(\'' + esc(l.id) + '\')">' +
@@ -301,7 +307,10 @@ function renderExams() {
   var exams = (S.home && S.home.exams) || [];
   var html = '';
   if (!exams.length) {
-    html = '<div class="empty">لسه مفيش امتحانات لصفك.<br>أول ما مستر سيد ينزل امتحان هتلاقيه هنا.</div>';
+    var ny2 = S.home && S.home.student && S.home.student.noYear;
+    html = ny2
+      ? '<div class="empty">صفك لسه متحددش عند مستر سيد.<br>كلّمه يحدد صفك وتشوف امتحاناتك هنا.</div>'
+      : '<div class="empty">لسه مفيش امتحانات لصفك.<br>أول ما مستر سيد ينزل امتحان هتلاقيه هنا.</div>';
   } else {
     exams.forEach(function (x) {
       var badge = x.best === null
