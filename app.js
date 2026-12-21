@@ -1,6 +1,6 @@
 /* Mr Sedik — طبقة الاتصال بالـ API (Apps Script) */
 
-var API_URL = 'https://script.google.com/macros/s/AKfycby2tSibeosy4RR6W0MdFpjDk8jr_ZKz-w3LokVMP-abni8SJTN5pGmXX4pBI9Ix9dws/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbzkkGt705ceeyKMJBWgCd7B0iH9IldkJ5Q4jzMsJbBd81j8saO1cUX3Hf63o7reNBnS/exec';
 
 function api(action, data) {
   var payload = Object.assign({ action: action }, data || {});
