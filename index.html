@@ -126,6 +126,26 @@
   <main class="wrap main" id="parent-view"></main>
 </section>
 
+<!-- ============ شاشة تأكيد صاحب الحساب ============ -->
+<section id="screen-resume" class="wrap hidden">
+  <div class="brand">
+    <div class="logo">MS</div>
+    <div>
+      <h1>منصة دروس الرياضيات</h1>
+      <p>مستر سيد — دروس وامتحانات</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <p class="card-title">مين اللي بيدخل دلوقتي؟</p>
+    <p class="card-sub" id="resume-sub">آخر حد دخل على الجهاز ده:</p>
+    <div style="margin-top:14px">
+      <button class="btn btn-primary" id="resume-yes" onclick="resumeContinue()">أنا — كمّل بحسابي</button>
+      <button class="btn btn-ghost" style="margin-top:10px" onclick="resumeSwitch()">مش أنا — دخول بكود</button>
+    </div>
+    <p class="hint" style="margin-top:12px;text-align:center">لو الجهاز مش بتاعك، اختار «مش أنا» واكتب كودك.</p>
+  </div>
+</section>
+
 <script src="app.js?v=15"></script>
 <script>
 /* ================== حالة التطبيق ================== */
@@ -573,22 +593,59 @@ function openParentApp(r) {
 }
 
 /* ================== بدء التشغيل ================== */
+var RESUME = null;
+
+function showResume(s) {
+  RESUME = s;
+  el('screen-login').classList.add('hidden');
+  el('screen-app').classList.add('hidden');
+  el('screen-parent').classList.add('hidden');
+  el('screen-resume').classList.remove('hidden');
+  var who = s.role === 'parent' ? ('ولي أمر ' + (s.name || '')) : (s.name || '');
+  el('resume-sub').textContent = 'آخر حد دخل على الجهاز ده: ' + who;
+}
+
+function resumeSwitch() {
+  clearSession();
+  RESUME = null;
+  el('screen-resume').classList.add('hidden');
+  el('screen-login').classList.remove('hidden');
+  el('st-code').value = '';
+  el('pr-code').value = '';
+  el('st-name').value = '';
+  el('login-error').classList.remove('show');
+}
+
+function resumeContinue() {
+  var s = RESUME;
+  if (!s || !s.code) { resumeSwitch(); return; }
+  var btn = el('resume-yes');
+  if (btn) { btn.disabled = true; btn.textContent = 'بيتم الدخول...'; }
+  if (s.role === 'parent') {
+    api('parentLogin', { code: s.code }).then(function (r) {
+      if (btn) { btn.disabled = false; btn.textContent = 'أنا — كمّل بحسابي'; }
+      if (r && r.ok) {
+        el('screen-resume').classList.add('hidden');
+        S.role = 'parent'; S.code = s.code; S.name = r.child.name; S.home = r;
+        saveSession(); openParentApp(r);
+      } else { resumeSwitch(); }
+    }).catch(function () { resumeSwitch(); });
+  } else {
+    api('studentHome', { code: s.code }).then(function (r) {
+      if (btn) { btn.disabled = false; btn.textContent = 'أنا — كمّل بحسابي'; }
+      if (r && r.ok) {
+        el('screen-resume').classList.add('hidden');
+        S.role = 'student'; S.code = s.code; S.name = r.student.name; S.home = r; S.view = 'lessons';
+        saveSession(); openStudentApp();
+      } else { resumeSwitch(); }
+    }).catch(function () { resumeSwitch(); });
+  }
+}
+
 (function boot() {
   var s = loadSession();
   if (!s || !s.code) return;
-  if (s.role === 'parent') {
-    api('parentLogin', { code: s.code }).then(function (r) {
-      if (r && r.ok) { S.role = 'parent'; S.code = s.code; S.name = r.child.name; S.home = r; openParentApp(r); }
-      else clearSession();
-    }).catch(function () {});
-  } else if (s.role === 'student') {
-    api('studentHome', { code: s.code }).then(function (r) {
-      if (r && r.ok) {
-        S.role = 'student'; S.code = s.code; S.name = r.student.name; S.home = r; S.view = 'lessons';
-        openStudentApp();
-      } else clearSession();
-    }).catch(function () {});
-  }
+  showResume(s);
 })();
 </script>
 <script>
