@@ -1,4 +1,4 @@
-/* Mr Sedik — طبقة الاتصال بالـ API (Apps Script) */
+/* Mr Sedik — API layer (Apps Script) */
 
 var API_URL = 'https://script.google.com/macros/s/AKfycbzkkGt705ceeyKMJBWgCd7B0iH9IldkJ5Q4jzMsJbBd81j8saO1cUX3Hf63o7reNBnS/exec';
 
@@ -9,7 +9,7 @@ function api(action, data) {
     .then(function (txt) { return JSON.parse(txt); })
     .catch(function () {
       return jsonp(payload).catch(function () {
-        throw new Error('مش قادر أوصل للسيرفر. اتأكد من النت وجرب تاني.');
+        throw new Error('Cannot reach the server. Check your connection and try again.');
       });
     });
 }
@@ -73,7 +73,7 @@ function cleanCode(v) {
 function slowNotice(show, msg) {
   var s = el('login-status');
   if (!s) return;
-  if (show) { s.textContent = msg || 'بيتم الاتصال بالسيرفر... أول مرة ممكن ياخد ١٠ ثواني.'; s.style.display = 'block'; }
+  if (show) { s.textContent = msg || 'Connecting to the server... the first time can take 10 seconds.'; s.style.display = 'block'; }
   else { s.style.display = 'none'; s.textContent = ''; }
 }
 
@@ -125,11 +125,11 @@ function pctColor(p) {
 }
 
 function scoreMessage(p) {
-  if (p >= 95) return 'ممتاز جدًا! 🎉';
-  if (p >= 85) return 'ممتاز! 👏';
-  if (p >= 70) return 'جيد جدًا، كمّل كده 💪';
-  if (p >= 50) return 'كويس، محتاج مراجعة بسيطة 📚';
-  return 'متزعلش، راجع الدرس وجرب تاني 🌱';
+  if (p >= 95) return 'Outstanding! 🎉';
+  if (p >= 85) return 'Excellent! 👏';
+  if (p >= 70) return 'Very good, keep it up 💪';
+  if (p >= 50) return 'Good — a little revision needed 📚';
+  return 'Do not worry — review the lesson and try again 🌱';
 }
 
 /* ---------- code entry helpers ---------- */
@@ -148,19 +148,19 @@ function pasteCode(id) {
     navigator.clipboard.readText().then(function (t) {
       if (t) { input.value = t.trim(); input.dispatchEvent(new Event('input')); }
       input.focus();
-      toast('اتلصق');
+      toast('Pasted');
     }).catch(function () {
       input.focus();
-      toast('اضغط مطوّل على الخانة واختار لصق');
+      toast('Press and hold the box, then choose Paste');
     });
   } else {
     input.focus();
-    toast('اضغط مطوّل على الخانة واختار لصق');
+    toast('Press and hold the box, then choose Paste');
   }
 }
 
 function promptCode(id) {
-  var v = prompt('اكتب الكود هنا:');
+  var v = prompt('Type your code here:');
   if (v === null) return;
   var input = codeField(id);
   if (input) {

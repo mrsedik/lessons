@@ -1,93 +1,93 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
-<title>منصة دروس Mr Sedik</title>
+<title>Mr Sedik — Maths Lessons</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 
 <div id="toast" class="toast"></div>
 
-<!-- ============ شاشة الدخول ============ -->
+<!-- ============ login screen ============ -->
 <section id="screen-login" class="wrap">
   <div class="brand">
     <div class="logo">MS</div>
     <div>
-      <h1>منصة دروس الرياضيات</h1>
-      <p>مستر سيد — دروس وامتحانات</p>
+      <h1>Maths Lessons</h1>
+      <p>Mr Sedik · lessons and tests</p>
     </div>
   </div>
 
   <div class="card" style="margin-top:22px">
     <div class="tabs">
-      <button id="tab-student" class="active" onclick="switchTab('student')">طالب</button>
-      <button id="tab-parent" onclick="switchTab('parent')">ولي أمر</button>
+      <button id="tab-student" class="active" onclick="switchTab('student')">Student</button>
+      <button id="tab-parent" onclick="switchTab('parent')">Parent</button>
     </div>
 
     <div class="alert" id="login-error"></div>
 
     <form id="form-student" onsubmit="doStudentLogin(event)">
       <div class="field">
-        <label for="st-name">اسمك</label>
-        <input id="st-name" type="text" placeholder="اكتب اسمك زي ما المستر سجّله" autocomplete="name" required>
+        <label for="st-name">Your name</label>
+        <input id="st-name" type="text" placeholder="Type your name as Mr Sedik registered it" autocomplete="name" required>
       </div>
       <div class="code-box">
-        <label for="st-code">اكتب الكود</label>
+        <label for="st-code">Your code</label>
         <div class="code-row">
           <input id="st-code" class="code-input" type="text" placeholder="S-XXXXXX" autocomplete="off"
                  autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
-          <button type="button" class="paste-btn" onclick="pasteCode('st-code')">لصق</button>
+          <button type="button" class="paste-btn" onclick="pasteCode('st-code')">Paste</button>
         </div>
-        <div class="hint">الكود خدته من مستر سيد في الحصة.</div>
+        <div class="hint">You got this code from Mr Sedik in class.</div>
         <button type="button" class="link-btn" id="code-fallback-st" onclick="promptCode('st-code')">
-          مش شايف خانة الكود؟ اضغط هنا
+          Can't see the code box? Tap here
         </button>
       </div>
-      <button class="btn btn-primary" id="st-submit" type="submit" disabled>دخول</button>
+      <button class="btn btn-primary" id="st-submit" type="submit" disabled>Log in</button>
       <p id="login-status" class="hint" style="display:none;text-align:center;margin-top:10px"></p>
     </form>
 
     <form id="form-parent" class="hidden" onsubmit="doParentLogin(event)">
       <div class="code-box">
-        <label for="pr-code">اكتب كود ولي الأمر</label>
+        <label for="pr-code">Parent code</label>
         <div class="code-row">
           <input id="pr-code" class="code-input" type="text" placeholder="P-XXXXXX" autocomplete="off"
                  autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
-          <button type="button" class="paste-btn" onclick="pasteCode('pr-code')">لصق</button>
+          <button type="button" class="paste-btn" onclick="pasteCode('pr-code')">Paste</button>
         </div>
-        <div class="hint">بتشوف نتائج ابنك بس.</div>
+        <div class="hint">You see your child's results only.</div>
         <button type="button" class="link-btn" id="code-fallback-pr" onclick="promptCode('pr-code')">
-          مش شايف خانة الكود؟ اضغط هنا
+          Can't see the code box? Tap here
         </button>
       </div>
-      <button class="btn btn-primary" id="pr-submit" type="submit" disabled>دخول</button>
+      <button class="btn btn-primary" id="pr-submit" type="submit" disabled>Log in</button>
     </form>
   </div>
 
   <p class="note">
-    الكود هو مفتاح الدخول — متشاركهوش مع حد.<br>
-    لو الكود مش شغّال، كلّم مستر سيد.
+    Your code is your key. Do not share it.<br>
+    If your code does not work, ask Mr Sedik.
   </p>
 </section>
 
-<!-- ============ تطبيق الطالب ============ -->
+<!-- ============ student app ============ -->
 <section id="screen-app" class="hidden">
   <header class="app-header">
     <div class="wrap row">
       <div style="display:flex;align-items:center;gap:12px;min-width:0">
-        <div class="avatar" id="st-avatar">ط</div>
+        <div class="avatar" id="st-avatar">S</div>
         <div style="min-width:0">
-          <h2 id="st-title">أهلاً</h2>
-          <p id="st-sub">منصة دروس الرياضيات</p>
+          <h2 id="st-title">Hello</h2>
+          <p id="st-sub">Mr Sedik · maths lessons</p>
         </div>
       </div>
-      <button class="logout" onclick="logout()">خروج</button>
+      <button class="logout" onclick="logout()">Log out</button>
     </div>
   </header>
   <main class="wrap main" id="view"></main>
@@ -95,60 +95,60 @@
     <div class="inner">
       <button data-v="lessons" class="active" onclick="go('lessons')">
         <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg>
-        الدروس
+        Lessons
       </button>
       <button data-v="exams" onclick="go('exams')">
         <svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>
-        الامتحانات
+        Tests
       </button>
       <button data-v="results" onclick="go('results')">
         <svg viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19H2"/></svg>
-        نتائجي
+        My results
       </button>
     </div>
   </nav>
 </section>
 
-<!-- ============ شاشة ولي الأمر ============ -->
+<!-- ============ parent screen ============ -->
 <section id="screen-parent" class="hidden">
   <header class="app-header">
     <div class="wrap row">
       <div style="display:flex;align-items:center;gap:12px">
-        <div class="avatar">و</div>
+        <div class="avatar">P</div>
         <div>
-          <h2 id="pr-title">ولي الأمر</h2>
-          <p id="pr-sub">متابعة الطالب</p>
+          <h2 id="pr-title">Parent</h2>
+          <p id="pr-sub">Student progress</p>
         </div>
       </div>
-      <button class="logout" onclick="logout()">خروج</button>
+      <button class="logout" onclick="logout()">Log out</button>
     </div>
   </header>
   <main class="wrap main" id="parent-view"></main>
 </section>
 
-<!-- ============ شاشة تأكيد صاحب الحساب ============ -->
+<!-- ============ account owner screen ============ -->
 <section id="screen-resume" class="wrap hidden">
   <div class="brand">
     <div class="logo">MS</div>
     <div>
-      <h1>منصة دروس الرياضيات</h1>
-      <p>مستر سيد — دروس وامتحانات</p>
+      <h1>Maths Lessons</h1>
+      <p>Mr Sedik · lessons and tests</p>
     </div>
   </div>
   <div class="card" style="margin-top:22px">
-    <p class="card-title">مين اللي بيدخل دلوقتي؟</p>
-    <p class="card-sub" id="resume-sub">آخر حد دخل على الجهاز ده:</p>
+    <p class="card-title">Who is logging in?</p>
+    <p class="card-sub" id="resume-sub">Last account on this device:</p>
     <div style="margin-top:14px">
-      <button class="btn btn-primary" id="resume-yes" onclick="resumeContinue()">أنا — كمّل بحسابي</button>
-      <button class="btn btn-ghost" style="margin-top:10px" onclick="resumeSwitch()">مش أنا — دخول بكود</button>
+      <button class="btn btn-primary" id="resume-yes" onclick="resumeContinue()">That is me, continue</button>
+      <button class="btn btn-ghost" style="margin-top:10px" onclick="resumeSwitch()">Not me, enter a code</button>
     </div>
-    <p class="hint" style="margin-top:12px;text-align:center">لو الجهاز مش بتاعك، اختار «مش أنا» واكتب كودك.</p>
+    <p class="hint" style="margin-top:12px;text-align:center">If this is not your device, choose "Not me" and type your code.</p>
   </div>
 </section>
 
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 <script>
-/* ================== حالة التطبيق ================== */
+/* ================== app state ================== */
 var S = {
   role: null,      // student | parent
   code: null,
@@ -179,7 +179,7 @@ function loadSession() {
   catch (e) { return null; }
 }
 
-/* ================== الدخول ================== */
+/* ================== login ================== */
 function switchTab(which) {
   el('tab-student').classList.toggle('active', which === 'student');
   el('tab-parent').classList.toggle('active', which === 'parent');
@@ -201,20 +201,20 @@ function doStudentLogin(e) {
   if (!name || !code) return;
   var btn = el('st-submit');
   el('login-error').classList.remove('show');
-  btn.disabled = true; btn.textContent = 'بيتأكد من الكود...';
+  btn.disabled = true; btn.textContent = 'Checking code...';
   var slow = setTimeout(function () { slowNotice(true); }, 5000);
   api('studentLogin', { name: name, code: code }).then(function (r) {
     clearTimeout(slow); slowNotice(false);
-    btn.disabled = false; btn.textContent = 'دخول';
-    if (!r || !r.ok) { loginError((r && r.error) || 'مش قادر أدخلك. جرب تاني.'); return; }
+    btn.disabled = false; btn.textContent = 'Log in';
+    if (!r || !r.ok) { loginError((r && r.error) || 'Could not sign you in. Try again.'); return; }
     S.role = 'student'; S.code = r.code || code; S.name = r.student.name;
     S.home = r; S.view = 'lessons';
     saveSession();
     openStudentApp();
   }).catch(function (err) {
     clearTimeout(slow); slowNotice(false);
-    btn.disabled = false; btn.textContent = 'دخول';
-    loginError(err.message || 'مشكلة في الاتصال. جرب تاني.');
+    btn.disabled = false; btn.textContent = 'Log in';
+    loginError(err.message || 'Connection problem. Try again.');
   });
 }
 
@@ -224,20 +224,20 @@ function doParentLogin(e) {
   if (!code) return;
   var btn = el('pr-submit');
   el('login-error').classList.remove('show');
-  btn.disabled = true; btn.textContent = 'بيتأكد من الكود...';
+  btn.disabled = true; btn.textContent = 'Checking code...';
   var slow = setTimeout(function () { slowNotice(true); }, 5000);
   api('parentLogin', { code: code }).then(function (r) {
     clearTimeout(slow); slowNotice(false);
-    btn.disabled = false; btn.textContent = 'دخول';
-    if (!r || !r.ok) { loginError((r && r.error) || 'الكود غير صحيح.'); return; }
+    btn.disabled = false; btn.textContent = 'Log in';
+    if (!r || !r.ok) { loginError((r && r.error) || 'That code is not correct.'); return; }
     S.role = 'parent'; S.code = code; S.name = r.child.name;
     S.home = r;
     saveSession();
     openParentApp(r);
   }).catch(function (err) {
     clearTimeout(slow); slowNotice(false);
-    btn.disabled = false; btn.textContent = 'دخول';
-    loginError(err.message || 'مشكلة في الاتصال. جرب تاني.');
+    btn.disabled = false; btn.textContent = 'Log in';
+    loginError(err.message || 'Connection problem. Try again.');
   });
 }
 
@@ -252,18 +252,18 @@ function logout() {
   el('login-error').classList.remove('show');
 }
 
-/* ================== تطبيق الطالب ================== */
+/* ================== student app ================== */
 function openStudentApp() {
   el('screen-login').classList.add('hidden');
   el('screen-parent').classList.add('hidden');
   el('screen-app').classList.remove('hidden');
-  el('st-title').textContent = 'أهلاً ' + S.name;
-  el('st-avatar').textContent = (S.name || 'ط').trim().charAt(0);
+  el('st-title').textContent = 'Hello ' + S.name;
+  el('st-avatar').textContent = (S.name || 'S').trim().charAt(0);
   var st = (S.home && S.home.student) || {};
   var bits = [];
   if (st.slot) bits.push(st.slot);
   if (st.year) bits.push(st.year);
-  if (el('st-sub')) el('st-sub').textContent = (bits.length ? bits.join(' · ') + ' · ' : '') + 'منصة دروس الرياضيات';
+  if (el('st-sub')) el('st-sub').textContent = (bits.length ? bits.join(' · ') + ' · ' : '') + 'Mr Sedik · maths lessons';
   go(S.view || 'lessons');
 }
 
@@ -287,15 +287,15 @@ function renderLessons() {
   if (!lessons.length) {
     var ny = S.home && S.home.student && S.home.student.noYear;
     html = ny
-      ? '<div class="empty">صفك لسه متحددش عند مستر سيد.<br>كلّمه يحدد صفك وتشوف دروسك هنا.</div>'
-      : '<div class="empty">لسه مفيش دروس متاحة لصفك دلوقتي.<br>أول ما مستر سيد يفتح درس هتلاقيه هنا.</div>';
+      ? '<div class="empty">Your year is not set yet.<br>Ask Mr Sedik to set your year and your lessons will appear here.</div>'
+      : '<div class="empty">No lessons are open for your year yet.<br>They appear here as soon as Mr Sedik opens them.</div>';
   } else {
     lessons.forEach(function (l, i) {
       html += '<div class="list-item" onclick="openLesson(\'' + esc(l.id) + '\')">' +
         '<div class="ico">' + (i + 1) + '</div>' +
         '<div style="min-width:0"><h3>' + esc(l.title) + '</h3>' +
         (l.desc ? '<p>' + esc(l.desc) + '</p>' : '') + '</div>' +
-        '<div class="go">‹</div></div>';
+        '<div class="go">›</div></div>';
     });
   }
   el('view').innerHTML = html;
@@ -306,15 +306,15 @@ function loadLessonPages(id) {
     var box = document.getElementById('lesson-pages');
     if (!box) return;
     if (!r || !r.ok) {
-      box.innerHTML = '<p class="video-cap">' + esc((r && r.error) || 'مش قادر أحمّل الشرح') + '</p>';
+      box.innerHTML = '<p class="video-cap">' + esc((r && r.error) || 'Could not load the explanation') + '</p>';
       return;
     }
     box.innerHTML = (r.pages || []).map(function (p, i) {
-      return '<img class="memo-page" src="data:image/jpeg;base64,' + p.data + '" alt="صفحة ' + (i + 1) + '">';
+      return '<img class="memo-page" src="data:image/jpeg;base64,' + p.data + '" alt="Page ' + (i + 1) + '">';
     }).join('');
   }).catch(function () {
     var box = document.getElementById('lesson-pages');
-    if (box) box.innerHTML = '<p class="video-cap">مش قادر أحمّل الشرح. جرّب تاني.</p>';
+    if (box) box.innerHTML = '<p class="video-cap">Could not load the explanation. Try again.</p>';
   });
 }
 
@@ -328,29 +328,29 @@ function openLesson(id) {
   var media = vids.map(function (v, i) {
     var vid = ytId(v);
     if (!vid) return '';
-    return (i ? '<p class="video-cap">الشرح بالإنجليزي</p>' : '') +
+    return (i ? '<p class="video-cap">Explanation video</p>' : '') +
       '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + vid +
       '?rel=0&modestbranding=1&playsinline=1" title="' + esc(l.title) +
       '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
   }).join('');
-  if (!media) media = '<div class="video-fallback">فيديو الدرس هيتضاف قريب</div>';
+  if (!media) media = '<div class="video-fallback">Lesson video coming soon</div>';
   var body = l.content
     ? '<div class="lesson-body">' + l.content + '</div>'
     : (l.desc ? '<p style="color:#334155;font-size:14.5px;margin:14px 0 0;line-height:1.9">' + esc(l.desc) + '</p>' : '');
   var pagesBox = l.hasPages ? '<div id="lesson-pages" class="lesson-pages"><div class="loader"><div class="spinner"></div></div></div>' : '';
   var examTop = l.examId
     ? '<div class="exam-cta">' +
-        '<button class="btn btn-primary" onclick="startExam(\'' + esc(l.examId) + '\')">امتحان الدرس ✎</button>' +
-        '<p class="exam-cta-hint">امتحن نفسك على الدرس ده — التصحيح فوري</p>' +
+        '<button class="btn btn-primary" onclick="startExam(\'' + esc(l.examId) + '\')">Lesson test ✎</button>' +
+        '<p class="exam-cta-hint">Test yourself on this lesson. Marked instantly.</p>' +
       '</div>'
-    : '<p class="video-cap" style="margin:14px 0 0">امتحان الدرس هيتضاف قريب</p>';
+    : '<p class="video-cap" style="margin:14px 0 0">Lesson test coming soon</p>';
   var examBottom = l.examId
     ? '<div class="exam-cta bottom">' +
-        '<button class="btn btn-ghost" onclick="startExam(\'' + esc(l.examId) + '\')">امتحان الدرس ✎</button>' +
+        '<button class="btn btn-ghost" onclick="startExam(\'' + esc(l.examId) + '\')">Lesson test ✎</button>' +
       '</div>'
     : '';
   el('view').innerHTML =
-    '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="go(\'lessons\')">‹ كل الدروس</button>' +
+    '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="go(\'lessons\')">‹ All lessons</button>' +
     '<div class="card">' +
       '<h2 class="card-title" style="margin-bottom:4px">' + esc(l.title) + '</h2>' +
       (l.desc ? '<p style="color:#64748b;font-size:13px;margin:0 0 6px">' + esc(l.desc) + '</p>' : '') +
@@ -370,19 +370,19 @@ function renderExams() {
   if (!exams.length) {
     var ny2 = S.home && S.home.student && S.home.student.noYear;
     html = ny2
-      ? '<div class="empty">صفك لسه متحددش عند مستر سيد.<br>كلّمه يحدد صفك وتشوف امتحاناتك هنا.</div>'
-      : '<div class="empty">لسه مفيش امتحانات لصفك.<br>أول ما مستر سيد ينزل امتحان هتلاقيه هنا.</div>';
+      ? '<div class="empty">Your year is not set yet.<br>Ask Mr Sedik to set your year and your tests will appear here.</div>'
+      : '<div class="empty">No tests for your year yet.<br>They appear here as soon as Mr Sedik adds one.</div>';
   } else {
     exams.forEach(function (x) {
       var badge = x.best === null
-        ? '<span class="badge gray">لسه ماحلّتوش</span>'
-        : '<span class="badge green">أفضل نتيجة ' + x.best + '%</span>';
+        ? '<span class="badge gray">Not taken yet</span>'
+        : '<span class="badge green">Best score ' + x.best + '%</span>';
       html += '<div class="list-item" onclick="startExam(\'' + esc(x.id) + '\')">' +
         '<div class="ico amber">✎</div>' +
         '<div style="min-width:0"><h3>' + esc(x.title) + '</h3>' +
         (x.lessonTitle ? '<p class="exam-lesson">' + esc(x.lessonTitle) + '</p>' : '') +
-        '<p>' + x.questionsCount + ' سؤال · ' + x.maxScore + ' درجة · ' + badge + '</p></div>' +
-        '<div class="go">‹</div></div>';
+        '<p>' + x.questionsCount + ' questions · ' + x.maxScore + ' marks · ' + badge + '</p></div>' +
+        '<div class="go">›</div></div>';
     });
   }
   el('view').innerHTML = html;
@@ -391,7 +391,7 @@ function renderExams() {
 function startExam(id) {
   el('view').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
   api('getExam', { code: S.code, examId: id }).then(function (r) {
-    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أفتح الامتحان'); go('exams'); return; }
+    if (!r || !r.ok) { toast((r && r.error) || 'Could not open the test'); go('exams'); return; }
     S.exam = r;
     S.qi = 0;
     S.answers = {};
@@ -416,26 +416,26 @@ function renderQuestion() {
     });
   } else {
     body += '<input class="answer-input" id="short-' + esc(q.id) + '" type="text" inputmode="text" ' +
-      'autocomplete="off" placeholder="اكتب إجابتك" value="' + esc(S.answers[q.id] || '') + '" ' +
+      'autocomplete="off" placeholder="Type your answer" value="' + esc(S.answers[q.id] || '') + '" ' +
       'oninput="setShort(\'' + esc(q.id) + '\',this.value)">';
   }
 
   var last = S.qi === total - 1;
   el('view').innerHTML =
-    '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="confirmExit()">‹ خروج</button>' +
-    '<div class="exam-bar"><span>' + esc(S.exam.exam.title) + '</span><span>سؤال ' + (S.qi + 1) + ' من ' + total + '</span></div>' +
+    '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="confirmExit()">‹ Exit</button>' +
+    '<div class="exam-bar"><span>' + esc(S.exam.exam.title) + '</span><span>Question ' + (S.qi + 1) + ' of ' + total + '</span></div>' +
     '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
     '<div class="card">' +
       '<p class="q-text">' + esc(q.text) + '</p>' + body +
-      '<div style="font-size:12.5px;color:#64748b;margin-top:6px">الدرجة: ' + q.points + '</div>' +
+      '<div style="font-size:12.5px;color:#64748b;margin-top:6px">Mark: ' + q.points + '</div>' +
     '</div>' +
     '<div class="btn-row" style="margin-top:16px">' +
-      (S.qi > 0 ? '<button class="btn btn-ghost" onclick="prevQ()">السابق</button>' : '') +
+      (S.qi > 0 ? '<button class="btn btn-ghost" onclick="prevQ()">Back</button>' : '') +
       (last
-        ? '<button class="btn btn-primary" onclick="submitExam()">سلّم الامتحان</button>'
-        : '<button class="btn btn-primary" onclick="nextQ()">التالي</button>') +
+        ? '<button class="btn btn-primary" onclick="submitExam()">Submit test</button>'
+        : '<button class="btn btn-primary" onclick="nextQ()">Next</button>') +
     '</div>' +
-    '<p style="text-align:center;font-size:12.5px;color:#64748b;margin-top:14px">جاوبت ' + answered + ' من ' + total + '</p>';
+    '<p style="text-align:center;font-size:12.5px;color:#64748b;margin-top:14px">Answered ' + answered + ' of ' + total + '</p>';
   window.scrollTo(0, 0);
 }
 
@@ -457,20 +457,20 @@ function prevQ() {
 }
 
 function confirmExit() {
-  if (confirm('متأكد إنك عايز تخرج من الامتحان؟ إجاباتك مش هتتسجل.')) go('exams');
+  if (confirm('Leave the test? Your answers will not be saved.')) go('exams');
 }
 
 function submitExam() {
   var total = S.exam.questions.length;
   var answered = Object.keys(S.answers).filter(function (k) { return String(S.answers[k]).trim() !== ''; }).length;
   var msg = answered < total
-    ? 'فاضل ' + (total - answered) + ' سؤال مش متجاوب. تسلّم برضه؟'
-    : 'متأكد إنك خلصت وعايز تسلّم؟';
+    ? (total - answered) + ' question(s) still unanswered. Submit anyway?'
+    : 'Finished? Submit your test?';
   if (!confirm(msg)) return;
 
-  el('view').innerHTML = '<div class="loader"><div class="spinner"></div><p style="color:#64748b;font-size:14px;margin-top:10px">بنتصحح...</p></div>';
+  el('view').innerHTML = '<div class="loader"><div class="spinner"></div><p style="color:#64748b;font-size:14px;margin-top:10px">Marking...</p></div>';
   api('submitExam', { code: S.code, examId: S.exam.exam.id, answers: S.answers }).then(function (r) {
-    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أسلّم'); return; }
+    if (!r || !r.ok) { toast((r && r.error) || 'Could not submit'); return; }
     S.result = r.result;
     renderResult();
     refreshHome();
@@ -485,9 +485,9 @@ function renderResult() {
     review += '<div class="rev-item' + (d.correct ? '' : ' wrong') + '">' +
       '<p class="q">' + (i + 1) + '. ' + esc(d.text) + '</p>' +
       (d.correct
-        ? '<div class="line ok">✓ إجابتك: ' + esc(d.yourAnswer || '—') + ' (' + d.awarded + ' درجة)</div>'
-        : '<div class="line bad">✗ إجابتك: ' + esc(d.yourAnswer || 'مفيش إجابة') + ' (0 درجة)</div>' +
-          '<div class="line"><b>الإجابة الصحيحة:</b> ' + esc(d.correctAnswer) + '</div>') +
+        ? '<div class="line ok">✓ Your answer: ' + esc(d.yourAnswer || '—') + ' (' + d.awarded + ' mark(s))</div>'
+        : '<div class="line bad">✗ Your answer: ' + esc(d.yourAnswer || 'No answer') + ' (0 marks)</div>' +
+          '<div class="line"><b>Correct answer:</b> ' + esc(d.correctAnswer) + '</div>') +
       '</div>';
   });
 
@@ -496,30 +496,30 @@ function renderResult() {
       '<div class="ring" style="--pct:' + r.percent + ';--ring-c:' + color + '"><b>' + r.percent + '<small>%</small></b></div>' +
       '<h2>' + scoreMessage(r.percent) + '</h2>' +
       '<p>' + esc(r.examTitle) + '</p>' +
-      '<p style="margin-top:8px;font-size:15px;color:#0f172a;font-weight:800">الدرجة: ' + r.score + ' من ' + r.max + '</p>' +
+      '<p style="margin-top:8px;font-size:15px;color:#0f172a;font-weight:800">Score: ' + r.score + ' out of ' + r.max + '</p>' +
     '</div>' +
-    '<div class="section-head"><h3>تصحيح الأسئلة</h3></div>' +
+    '<div class="section-head"><h3>Question review</h3></div>' +
     review +
     '<div class="btn-row" style="margin-top:8px">' +
-      '<button class="btn btn-ghost" onclick="go(\'exams\')">كل الامتحانات</button>' +
-      '<button class="btn btn-primary" onclick="go(\'results\')">نتائجي</button>' +
+      '<button class="btn btn-ghost" onclick="go(\'exams\')">All tests</button>' +
+      '<button class="btn btn-primary" onclick="go(\'results\')">My results</button>' +
     '</div>';
   window.scrollTo(0, 0);
 }
 
 function renderResults() {
   api('myResults', { code: S.code }).then(function (r) {
-    if (!r || !r.ok) { el('view').innerHTML = '<div class="empty">' + esc((r && r.error) || 'مش قادر أجيب النتائج') + '</div>'; return; }
+    if (!r || !r.ok) { el('view').innerHTML = '<div class="empty">' + esc((r && r.error) || 'Could not load results') + '</div>'; return; }
     var rows = r.results || [];
     var html = '';
     var stats = (S.home && S.home.stats) || { examsDone: 0, examsTotal: 0, average: 0 };
     html += '<div class="stats">' +
-      '<div class="stat"><b>' + stats.examsDone + '</b><span>امتحان خلصته</span></div>' +
-      '<div class="stat"><b>' + stats.average + '%</b><span>متوسطك</span></div>' +
-      '<div class="stat"><b>' + stats.examsTotal + '</b><span>امتحانات متاحة</span></div>' +
+      '<div class="stat"><b>' + stats.examsDone + '</b><span>tests taken</span></div>' +
+      '<div class="stat"><b>' + stats.average + '%</b><span>your average</span></div>' +
+      '<div class="stat"><b>' + stats.examsTotal + '</b><span>tests available</span></div>' +
       '</div>';
     if (!rows.length) {
-      html += '<div class="empty">لسه ماحلّتش أي امتحان.<br>ابدأ من تاب الامتحانات.</div>';
+      html += '<div class="empty">You have not taken a test yet.<br>Start from the Tests tab.</div>';
     } else {
       rows.forEach(function (s) {
         var good = s.percent >= 50;
@@ -527,7 +527,7 @@ function renderResults() {
           '<div class="ico" style="background:' + (good ? '#dcfce7' : '#fee2e2') + ';color:' +
             (good ? '#15803d' : '#b91c1c') + '">' + s.percent + '%</div>' +
           '<div style="min-width:0"><h3>' + esc(s.examTitle) + '</h3>' +
-          '<p>' + s.score + ' من ' + s.max + ' · ' + fmtDate(s.date) + '</p></div></div>';
+          '<p>' + s.score + ' out of ' + s.max + ' · ' + fmtDate(s.date) + '</p></div></div>';
       });
     }
     el('view').innerHTML = html;
@@ -542,41 +542,41 @@ function refreshHome() {
   }).catch(function () {});
 }
 
-/* ================== شاشة ولي الأمر ================== */
+/* ================== parent screen ================== */
 function openParentApp(r) {
   el('screen-login').classList.add('hidden');
   el('screen-app').classList.add('hidden');
   el('screen-parent').classList.remove('hidden');
-  el('pr-title').textContent = 'ولي أمر ' + r.child.name;
-  el('pr-sub').textContent = 'بتشوف نتائج ' + r.child.name + ' بس' +
+  el('pr-title').textContent = 'Parent of ' + r.child.name;
+  el('pr-sub').textContent = 'You see ' + r.child.name + "'s results only" +
     ((r.child.year) ? ' · ' + r.child.year : '');
 
   var st = r.stats || { examsDone: 0, examsTotal: 0, average: 0 };
   var html = '<div class="stats">' +
-    '<div class="stat"><b>' + st.examsDone + '</b><span>امتحان خلصه</span></div>' +
-    '<div class="stat"><b>' + st.average + '%</b><span>المتوسط</span></div>' +
-    '<div class="stat"><b>' + st.examsTotal + '</b><span>امتحانات متاحة</span></div>' +
+    '<div class="stat"><b>' + st.examsDone + '</b><span>tests taken</span></div>' +
+    '<div class="stat"><b>' + st.average + '%</b><span>average</span></div>' +
+    '<div class="stat"><b>' + st.examsTotal + '</b><span>tests available</span></div>' +
     '</div>';
 
   var exams = r.exams || [];
-  html += '<div class="section-head"><h3>الامتحانات</h3></div>';
+  html += '<div class="section-head"><h3>Tests</h3></div>';
   if (!exams.length) {
-    html += '<div class="empty">لسه مفيش امتحانات متاحة.</div>';
+    html += '<div class="empty">No tests available yet.</div>';
   } else {
     exams.forEach(function (x) {
-      var best = x.best === null ? '<span class="badge gray">لم يحلّه</span>'
-        : '<span class="badge ' + (x.best >= 50 ? 'green' : 'red') + '">أفضل نتيجة ' + x.best + '%</span>';
+      var best = x.best === null ? '<span class="badge gray">Not taken</span>'
+        : '<span class="badge ' + (x.best >= 50 ? 'green' : 'red') + '">Best score ' + x.best + '%</span>';
       html += '<div class="list-item" style="cursor:default">' +
         '<div class="ico amber">✎</div>' +
         '<div style="min-width:0"><h3>' + esc(x.title) + '</h3>' +
-        '<p>' + best + (x.attempts ? ' · عدد المحاولات: ' + x.attempts : '') + '</p></div></div>';
+        '<p>' + best + (x.attempts ? ' · attempts: ' + x.attempts : '') + '</p></div></div>';
     });
   }
 
   var rows = r.results || [];
-  html += '<div class="section-head"><h3>سجل الدرجات</h3></div>';
+  html += '<div class="section-head"><h3>Score history</h3></div>';
   if (!rows.length) {
-    html += '<div class="empty">مفيش درجات مسجلة لحد الآن.</div>';
+    html += '<div class="empty">No scores recorded yet.</div>';
   } else {
     rows.forEach(function (s) {
       var good = s.percent >= 50;
@@ -584,15 +584,15 @@ function openParentApp(r) {
         '<div class="ico" style="background:' + (good ? '#dcfce7' : '#fee2e2') + ';color:' +
           (good ? '#15803d' : '#b91c1c') + '">' + s.percent + '%</div>' +
         '<div style="min-width:0"><h3>' + esc(s.examTitle) + '</h3>' +
-        '<p>' + s.score + ' من ' + s.max + ' · ' + fmtDate(s.date) + '</p></div></div>';
+        '<p>' + s.score + ' out of ' + s.max + ' · ' + fmtDate(s.date) + '</p></div></div>';
     });
   }
-  html += '<p class="note">بتشوف نتائج ' + esc(r.child.name) + ' بس — مفيش أي بيانات عن أي طالب تاني.</p>';
+  html += '<p class="note">You see ' + esc(r.child.name) + "'s results only, no other student's data.</p>";
   el('parent-view').innerHTML = html;
   window.scrollTo(0, 0);
 }
 
-/* ================== بدء التشغيل ================== */
+/* ================== boot ================== */
 var RESUME = null;
 
 function showResume(s) {
@@ -601,8 +601,8 @@ function showResume(s) {
   el('screen-app').classList.add('hidden');
   el('screen-parent').classList.add('hidden');
   el('screen-resume').classList.remove('hidden');
-  var who = s.role === 'parent' ? ('ولي أمر ' + (s.name || '')) : (s.name || '');
-  el('resume-sub').textContent = 'آخر حد دخل على الجهاز ده: ' + who;
+  var who = s.role === 'parent' ? ('Parent of ' + (s.name || '')) : (s.name || '');
+  el('resume-sub').textContent = 'Last account on this device: ' + who;
 }
 
 function resumeSwitch() {
@@ -620,10 +620,10 @@ function resumeContinue() {
   var s = RESUME;
   if (!s || !s.code) { resumeSwitch(); return; }
   var btn = el('resume-yes');
-  if (btn) { btn.disabled = true; btn.textContent = 'بيتم الدخول...'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; }
   if (s.role === 'parent') {
     api('parentLogin', { code: s.code }).then(function (r) {
-      if (btn) { btn.disabled = false; btn.textContent = 'أنا — كمّل بحسابي'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'That is me, continue'; }
       if (r && r.ok) {
         el('screen-resume').classList.add('hidden');
         S.role = 'parent'; S.code = s.code; S.name = r.child.name; S.home = r;
@@ -632,7 +632,7 @@ function resumeContinue() {
     }).catch(function () { resumeSwitch(); });
   } else {
     api('studentHome', { code: s.code }).then(function (r) {
-      if (btn) { btn.disabled = false; btn.textContent = 'أنا — كمّل بحسابي'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'That is me, continue'; }
       if (r && r.ok) {
         el('screen-resume').classList.add('hidden');
         S.role = 'student'; S.code = s.code; S.name = r.student.name; S.home = r; S.view = 'lessons';
