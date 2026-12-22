@@ -274,3 +274,19 @@ details.help li b{color:var(--primary-dark)}
 
 .lesson-pages{margin-top:16px}
 .memo-page{display:block;width:100%;height:auto;border:1px solid #e2e8f0;border-radius:10px;margin:0 0 12px;background:#fff}
+
+/* ---------- lesson visibility (dashboard) ---------- */
+.vis-summary{background:#fff;border:1px solid var(--border);border-radius:15px;padding:12px 14px;margin-bottom:12px}
+.vis-summary .vis-counts{display:flex;gap:8px;flex-wrap:wrap}
+.vis-summary p{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.7}
+.lesson-row.is-open{border-color:#99f6e4;background:#f7fffd}
+.lesson-actions{display:flex;flex-direction:column;gap:6px;flex:none}
+.btn-close-lesson{background:#fef3c7;color:#92400e}
+
+/* ---------- exam shortcut inside a lesson ---------- */
+.exam-cta{margin:14px 0 4px;padding:12px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px}
+.exam-cta .btn{width:100%}
+.exam-cta-hint{margin:8px 0 0;text-align:center;font-size:12px;color:#0f766e;font-weight:700}
+.exam-cta.bottom{background:transparent;border:0;padding:0;margin:18px 0 0}
+.exam-cta.bottom .btn{width:100%}
+.exam-lesson{margin:3px 0 0;font-size:12.5px;color:#0f766e;font-weight:800}

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
@@ -126,7 +126,7 @@
   <main class="wrap main" id="parent-view"></main>
 </section>
 
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 <script>
 /* ================== حالة التطبيق ================== */
 var S = {
@@ -268,7 +268,7 @@ function renderLessons() {
     var ny = S.home && S.home.student && S.home.student.noYear;
     html = ny
       ? '<div class="empty">صفك لسه متحددش عند مستر سيد.<br>كلّمه يحدد صفك وتشوف دروسك هنا.</div>'
-      : '<div class="empty">لسه مفيش دروس لصفك.<br>هتلاقي الدروس هنا أول ما مستر سيد يضيفها.</div>';
+      : '<div class="empty">لسه مفيش دروس متاحة لصفك دلوقتي.<br>أول ما مستر سيد يفتح درس هتلاقيه هنا.</div>';
   } else {
     lessons.forEach(function (l, i) {
       html += '<div class="list-item" onclick="openLesson(\'' + esc(l.id) + '\')">' +
@@ -318,18 +318,27 @@ function openLesson(id) {
     ? '<div class="lesson-body">' + l.content + '</div>'
     : (l.desc ? '<p style="color:#334155;font-size:14.5px;margin:14px 0 0;line-height:1.9">' + esc(l.desc) + '</p>' : '');
   var pagesBox = l.hasPages ? '<div id="lesson-pages" class="lesson-pages"><div class="loader"><div class="spinner"></div></div></div>' : '';
-  var examBtn = l.examId
-    ? '<button class="btn btn-primary" style="margin-top:18px" onclick="startExam(\'' + esc(l.examId) + '\')">امتحان الدرس ✎</button>'
-    : '<p class="video-cap" style="margin-top:16px">امتحان الدرس هيتضاف قريب</p>';
+  var examTop = l.examId
+    ? '<div class="exam-cta">' +
+        '<button class="btn btn-primary" onclick="startExam(\'' + esc(l.examId) + '\')">امتحان الدرس ✎</button>' +
+        '<p class="exam-cta-hint">امتحن نفسك على الدرس ده — التصحيح فوري</p>' +
+      '</div>'
+    : '<p class="video-cap" style="margin:14px 0 0">امتحان الدرس هيتضاف قريب</p>';
+  var examBottom = l.examId
+    ? '<div class="exam-cta bottom">' +
+        '<button class="btn btn-ghost" onclick="startExam(\'' + esc(l.examId) + '\')">امتحان الدرس ✎</button>' +
+      '</div>'
+    : '';
   el('view').innerHTML =
     '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="go(\'lessons\')">‹ كل الدروس</button>' +
     '<div class="card">' +
       '<h2 class="card-title" style="margin-bottom:4px">' + esc(l.title) + '</h2>' +
-      (l.desc ? '<p style="color:#64748b;font-size:13px;margin:0 0 14px">' + esc(l.desc) + '</p>' : '') +
+      (l.desc ? '<p style="color:#64748b;font-size:13px;margin:0 0 6px">' + esc(l.desc) + '</p>' : '') +
+      examTop +
       media +
       body +
       pagesBox +
-      examBtn +
+      examBottom +
     '</div>';
   if (l.hasPages) loadLessonPages(l.id);
   window.scrollTo(0, 0);
@@ -351,6 +360,7 @@ function renderExams() {
       html += '<div class="list-item" onclick="startExam(\'' + esc(x.id) + '\')">' +
         '<div class="ico amber">✎</div>' +
         '<div style="min-width:0"><h3>' + esc(x.title) + '</h3>' +
+        (x.lessonTitle ? '<p class="exam-lesson">' + esc(x.lessonTitle) + '</p>' : '') +
         '<p>' + x.questionsCount + ' سؤال · ' + x.maxScore + ' درجة · ' + badge + '</p></div>' +
         '<div class="go">‹</div></div>';
     });

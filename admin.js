@@ -123,10 +123,11 @@ function copyText(txt) {
 /* ---------- overview ---------- */
 function renderOverview() {
   var d = A.data || { students: [], exams: [], lessons: [], submissionsCount: 0 };
+  var openLessons = (d.lessons || []).filter(function (l) { return l.visible; }).length;
   var html = '<div class="stats">' +
     '<div class="stat"><b>' + d.students.length + '</b><span>طالب</span></div>' +
     '<div class="stat"><b>' + d.exams.length + '</b><span>امتحان</span></div>' +
-    '<div class="stat"><b>' + d.lessons.length + '</b><span>درس</span></div>' +
+    '<div class="stat"><b>' + openLessons + ' / ' + (d.lessons || []).length + '</b><span>دروس مفتوحة</span></div>' +
     '</div>';
 
   html += '<div class="card">' +
@@ -306,18 +307,47 @@ function renderLessonsAdmin() {
   html += '<div class="section-head"><h3>الدروس (' + lessons.length + ')' +
     (yearLabel() ? ' — ' + yearLabel() : '') + '</h3></div>';
   if (!lessons.length) html += '<div class="empty">لسه مفيش دروس.</div>';
+  if (lessons.length) {
+    var openCount = lessons.filter(function (l) { return l.visible; }).length;
+    html += '<div class="vis-summary">' +
+      '<div class="vis-counts">' +
+        '<span class="badge green">مفتوح ' + openCount + '</span>' +
+        '<span class="badge gray">مقفول ' + (lessons.length - openCount) + '</span>' +
+      '</div>' +
+      '<p>الطالب بيشوف الدروس المفتوحة بس، وبنفس الترتيب ده. افتح درس واحد مع كل حصة.</p>' +
+    '</div>';
+  }
   lessons.forEach(function (l, i) {
-    html += '<div class="card" style="padding:14px">' +
+    var open = !!l.visible;
+    html += '<div class="card lesson-row' + (open ? ' is-open' : '') + '" style="padding:14px">' +
       '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
         '<div style="min-width:0"><h3 style="margin:0;font-size:15px">' + (i + 1) + '. ' + esc(l.title) +
-          '<span class="year-badge">' + esc(l.year || '') + '</span></h3>' +
+          '<span class="year-badge">' + esc(l.year || '') + '</span>' +
+          (open ? '<span class="badge green">مفتوح</span>' : '<span class="badge gray">مقفول</span>') +
+          '</h3>' +
         '<p style="margin:4px 0 0;font-size:12.5px;color:#64748b">' +
           (l.youtubeId ? 'فيديو مربوط ✓' : 'من غير فيديو') +
+          (l.hasPages ? ' · المذكرة مربوطة ✓' : '') +
+          (l.examId ? ' · امتحان مربوط ✓' : ' · من غير امتحان') +
           (l.desc ? ' · ' + esc(l.desc) : '') + '</p></div>' +
-        '<button class="btn btn-danger btn-sm" onclick="removeLesson(\'' + esc(l.id) + '\')">حذف</button>' +
+        '<div class="lesson-actions">' +
+          '<button class="btn btn-sm ' + (open ? 'btn-close-lesson' : 'btn-primary') + '" onclick="toggleLesson(\'' + esc(l.id) + '\',' + (open ? 'false' : 'true') + ')">' +
+            (open ? 'اقفل' : 'افتح') + '</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="removeLesson(\'' + esc(l.id) + '\')">حذف</button>' +
+        '</div>' +
       '</div></div>';
   });
   el('view').innerHTML = html;
+}
+
+function toggleLesson(id, makeVisible) {
+  var open = !!makeVisible;
+  adminCall('updateLesson', { lessonId: id, visible: open }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أغيّر حالة الدرس'); return; }
+    (A.data.lessons || []).forEach(function (l) { if (l.id === id) l.visible = open; });
+    toast(open ? 'الدرس اتفتح للطلاب' : 'الدرس اتقفل');
+    setTab('lessons');
+  }).catch(function (e) { toast((e && e.message) || 'مشكلة في الاتصال'); });
 }
 
 function addLesson(e) {
