@@ -38,6 +38,35 @@ var GAME_DEFS = {
         answer: 27
       }
     ]
+  },
+  'shapes-lab': {
+    title: 'Shapes Lab',
+    lessonId: 'ls_5916106621',
+    kind: 'quiz',
+    intro: 'Flat or solid? Faces, edges and corners.',
+    cheer: 'Shape star!',
+    rounds: [
+      { q: 'Which one is a solid (3D) shape?', opts: ['circle', 'cube', 'square'], correct: 1,
+        why: 'A cube takes up space. A circle and a square are flat.' },
+      { q: 'Which one is flat (2D)?', opts: ['ball', 'box', 'triangle'], correct: 2,
+        why: 'A triangle is flat. A ball and a box are solid.' },
+      { q: 'How many faces does a cube have?', opts: ['4', '6', '8'], correct: 1,
+        why: 'A cube has 6 square faces.' },
+      { q: 'How many corners does a cube have?', opts: ['6', '8', '12'], correct: 1,
+        why: 'A cube has 8 corners.' },
+      { q: 'How many edges does a cube have?', opts: ['8', '10', '12'], correct: 2,
+        why: 'A cube has 12 edges.' },
+      { q: 'How many sides does a triangle have?', opts: ['3', '4', '5'], correct: 0,
+        why: 'A triangle has 3 sides and 3 corners.' },
+      { q: 'How many corners does a circle have?', opts: ['0', '1', '2'], correct: 0,
+        why: 'A circle is round, so it has no corners.' },
+      { q: 'Which shape has 2 flat faces and can roll?', opts: ['cube', 'cylinder', 'sphere'], correct: 1,
+        why: 'A cylinder has 2 flat faces and a curved side, so it rolls.' },
+      { q: 'How many faces does a square pyramid have?', opts: ['4', '5', '6'], correct: 1,
+        why: 'A square pyramid has 1 square base and 4 triangles: 5 faces.' },
+      { q: 'A rectangle has ...', opts: ['4 sides and 4 corners', '3 sides and 3 corners', '4 sides and 2 corners'], correct: 0,
+        why: 'A rectangle has 4 sides and 4 corners.' }
+    ]
   }
 };
 
@@ -101,6 +130,9 @@ function gameCTA(lessonId) {
 var G = null;
 
 function gameSteps(r) {
+  if (r.q && r.opts) {
+    return [{ id: 'pick', type: 'choice', q: r.q, opts: r.opts, correct: r.correct, why: r.why }];
+  }
   var steps = [{ id: 'borrow', type: 'yesno' }];
   if (r.borrow) {
     steps.push({ id: 'tapTens', type: 'tap', target: 'tens' });
@@ -133,7 +165,7 @@ function startGame(key) {
     answers: []
   };
   G.startedAt = Date.now();
-  G.answers = def.rounds.map(function () { return { borrow: -1, ones: -1, tens: -1 }; });
+  G.answers = def.rounds.map(function () { return { borrow: -1, ones: -1, tens: -1, pick: -1 }; });
   G.steps = gameSteps(def.rounds[0]);
   G.total = def.rounds.reduce(function (n, r) { return n + gameSteps(r).length; }, 0);
   document.querySelectorAll('#nav button').forEach(function (b) { b.classList.remove('active'); });
@@ -162,35 +194,55 @@ function renderGame() {
   if (!G) return;
   if (G.finished) { renderGameEnd(); return; }
 
+  var quiz = G.def.kind === 'quiz';
   var r = G.def.rounds[G.ri];
   var step = G.steps[G.si];
   var roundPct = Math.round(((G.ri + (G.si / G.steps.length)) / G.def.rounds.length) * 100);
 
-  var tensHTML = '<button class="gm-digit' + (G.tensDone ? ' gm-done' : '') + '"' +
-      ((step.type === 'tap' && step.target === 'tens') ? ' onclick="gameTapDigit(\'tens\')"' : ' disabled') + '>' +
-      (G.tensDone
-        ? '<span class="gm-new">' + r.newTens + '</span><span class="gm-old">' + r.tens + '</span>'
-        : String(r.tens)) +
-    '</button>';
-
-  var onesHTML = '<button class="gm-digit' + (G.onesDone ? ' gm-done' : '') + '"' +
-      ((step.type === 'tap' && step.target === 'ones') ? ' onclick="gameTapDigit(\'ones\')"' : ' disabled') + '>' +
-      (G.onesDone
-        ? '<span class="gm-carry">1</span><span class="gm-digit-v">' + String(r.ones) + '</span>'
-        : String(r.ones)) +
-    '</button>';
-
-  var bTens = Math.floor(r.b / 10), bOnes = r.b % 10;
-
   var prompt = '';
-  if (step.id === 'borrow') {
-    prompt = 'Look at the ones: ' + r.ones + ' - ' + bOnes + '. Do we need to borrow?';
-  } else if (step.id === 'tapTens') {
-    prompt = 'Tap the tens digit to borrow from.';
-  } else if (step.id === 'tapOnes') {
-    prompt = 'Tap the ones digit to add ten to it.';
-  } else {
+  var boardHTML = '';
+
+  if (quiz) {
     prompt = step.q;
+  } else {
+    var tensHTML = '<button class="gm-digit' + (G.tensDone ? ' gm-done' : '') + '"' +
+        ((step.type === 'tap' && step.target === 'tens') ? ' onclick="gameTapDigit(\'tens\')"' : ' disabled') + '>' +
+        (G.tensDone
+          ? '<span class="gm-new">' + r.newTens + '</span><span class="gm-old">' + r.tens + '</span>'
+          : String(r.tens)) +
+      '</button>';
+
+    var onesHTML = '<button class="gm-digit' + (G.onesDone ? ' gm-done' : '') + '"' +
+        ((step.type === 'tap' && step.target === 'ones') ? ' onclick="gameTapDigit(\'ones\')"' : ' disabled') + '>' +
+        (G.onesDone
+          ? '<span class="gm-carry">1</span><span class="gm-digit-v">' + String(r.ones) + '</span>'
+          : String(r.ones)) +
+      '</button>';
+
+    var bTens = Math.floor(r.b / 10), bOnes = r.b % 10;
+
+    if (step.id === 'borrow') {
+      prompt = 'Look at the ones: ' + r.ones + ' - ' + bOnes + '. Do we need to borrow?';
+    } else if (step.id === 'tapTens') {
+      prompt = 'Tap the tens digit to borrow from.';
+    } else if (step.id === 'tapOnes') {
+      prompt = 'Tap the ones digit to add ten to it.';
+    } else {
+      prompt = step.q;
+    }
+
+    var showAnswer = G.feedback && isLastStepOfRound();
+    var answerRow = showAnswer
+      ? '<div class="gm-row gm-answer"><span></span><span>' + String(Math.floor(r.answer / 10)) +
+        '</span><span>' + String(r.answer % 10) + '</span></div>'
+      : '';
+
+    boardHTML = '<div class="gm-board">' +
+        '<div class="gm-row gm-headrow"><span></span><span>TENS</span><span>ONES</span></div>' +
+        '<div class="gm-row gm-top"><span></span>' + tensHTML + onesHTML + '</div>' +
+        '<div class="gm-row gm-sub"><span class="gm-minus">\u2212</span><span>' + bTens + '</span><span>' + bOnes + '</span></div>' +
+        answerRow +
+      '</div>';
   }
 
   var body = '';
@@ -209,41 +261,30 @@ function renderGame() {
 
   var fb = G.feedback
     ? '<div class="gm-fb ' + (G.feedback.ok ? 'ok' : 'bad') + '">' +
-        (G.feedback.ok ? '✓ ' : '✗ ') + G.feedback.text +
+        (G.feedback.ok ? '\u2713 ' : '\u2717 ') + G.feedback.text +
       '</div>'
     : '';
 
-  var showAnswer = G.feedback && isLastStepOfRound();
-  var answerRow = showAnswer
-    ? '<div class="gm-row gm-answer"><span></span><span>' + String(Math.floor(r.answer / 10)) +
-      '</span><span>' + String(r.answer % 10) + '</span></div>'
-    : '';
-
-  var nextLabel = showAnswer ? (isLastRound() ? 'See my score' : 'Next round ›') : 'Next ›';
+  var nextLabel = (!quiz && G.feedback && isLastStepOfRound())
+    ? (isLastRound() ? 'See my score' : 'Next round \u203a')
+    : (quiz && G.feedback && isLastRound() ? 'See my score' : 'Next \u203a');
 
   el('view').innerHTML =
-    '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="exitGame()">‹ Exit</button>' +
+    '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="exitGame()">\u2039 Exit</button>' +
     '<div class="card gm-card">' +
       '<div class="gm-head">' +
         '<div class="gm-title">' + G.def.title + '</div>' +
-        '<div class="gm-round">Round ' + (G.ri + 1) + ' of ' + G.def.rounds.length + '</div>' +
+        '<div class="gm-round">' + (quiz ? 'Question ' : 'Round ') + (G.ri + 1) + ' of ' + G.def.rounds.length + '</div>' +
       '</div>' +
       '<div class="gm-progress"><i style="width:' + roundPct + '%"></i></div>' +
       '<p class="gm-scoreline">Score: <b>' + G.score + '</b> / ' + G.total + '</p>' +
       '<p class="gm-prompt">' + prompt + '</p>' +
-      '<div class="gm-board">' +
-        '<div class="gm-row gm-headrow"><span></span><span>TENS</span><span>ONES</span></div>' +
-        '<div class="gm-row gm-top"><span></span>' + tensHTML + onesHTML + '</div>' +
-        '<div class="gm-row gm-sub"><span class="gm-minus">−</span><span>' + bTens + '</span><span>' + bOnes + '</span></div>' +
-        answerRow +
-      '</div>' +
+      boardHTML +
       body +
       fb +
       (G.feedback ? '<button class="btn btn-primary" style="margin-top:14px" onclick="gameNext()">' + nextLabel + '</button>' : '') +
     '</div>';
 }
-
-/* ---------- answering ---------- */
 
 function gameAnswer(idx) {
   if (!G || G.feedback) return;
@@ -268,11 +309,16 @@ function gameAnswer(idx) {
   } else if (step.type === 'choice') {
     if (step.id === 'onesSub') G.answers[G.ri].ones = idx;
     if (step.id === 'tensSub') G.answers[G.ri].tens = idx;
+    if (step.id === 'pick') G.answers[G.ri].pick = idx;
     ok = idx === step.correct;
-    var sum = step.q.replace('What is ', '').replace('?', '');
-    text = ok
-      ? 'Yes! ' + sum + ' = ' + step.opts[step.correct] + '.'
-      : 'Not quite. ' + sum + ' = ' + step.opts[step.correct] + '.';
+    if (step.why) {
+      text = (ok ? 'Yes! ' : 'Not quite. ') + step.why;
+    } else {
+      var sum = step.q.replace('What is ', '').replace('?', '');
+      text = ok
+        ? 'Yes! ' + sum + ' = ' + step.opts[step.correct] + '.'
+        : 'Not quite. ' + sum + ' = ' + step.opts[step.correct] + '.';
+    }
   }
 
   G.feedback = { ok: ok, text: text };
@@ -329,7 +375,8 @@ function renderGameEnd() {
   var starStr = '';
   for (var i = 0; i < 3; i++) starStr += '<span class="gm-star' + (i < stars ? ' on' : '') + '">★</span>';
 
-  var headline = pct >= 90 ? 'Borrowing champion!' : pct >= 70 ? 'Well done!' : pct >= 50 ? 'Good try!' : 'Keep going!';
+  var top = G.def.cheer || 'Borrowing champion!';
+  var headline = pct >= 90 ? top : pct >= 70 ? 'Well done!' : pct >= 50 ? 'Good try!' : 'Keep going!';
   var isBest = gameSaveBest(G.key, G.score, G.total);
   gameSendResult();
 
