@@ -80,11 +80,14 @@ function gameCTA(lessonId) {
   if (server && server.last) {
     bestLine = '<p class="gm-best">Last score: <b>' + server.last.score + ' / ' + server.last.max + '</b>' +
       (server.attempts > 1 ? ' · best ' + server.bestScore + ' / ' + server.bestMax : '') + '</p>';
-  } else {
+  } else if (!S.home || !S.home.games) {
+    /* offline or an old session: fall back to what this device remembers */
     var local = gameBest(key);
     bestLine = local
       ? '<p class="gm-best">Your best: <b>' + local.score + ' / ' + local.total + '</b></p>'
       : '<p class="gm-best gm-best-empty">Play it once and your score shows here.</p>';
+  } else {
+    bestLine = '<p class="gm-best gm-best-empty">Play it once and your score shows here.</p>';
   }
   return '<div class="gm-cta">' +
       '<button class="btn btn-game" onclick="startGame(\'' + key + '\')">Play the game ▶</button>' +

@@ -108,6 +108,7 @@ function setTab(tab) {
   else if (tab === 'lessons') renderLessonsAdmin();
   else if (tab === 'exams') renderExamsAdmin();
   else if (tab === 'results') renderResultsAdmin();
+  else if (tab === 'board') renderBoard();
   window.scrollTo(0, 0);
 }
 
@@ -621,3 +622,128 @@ function removeSubmission(id) {
     }).catch(function () {});
   }
 })();
+
+/* ===================== ترتيب الصفوف ===================== */
+
+function boardYear() {
+  return (A.year && A.year !== '__none') ? A.year : 'Year 4';
+}
+
+function fmtMs(ms) {
+  ms = Number(ms) || 0;
+  if (!ms) return '—';
+  var s = Math.round(ms / 1000);
+  var m = Math.floor(s / 60);
+  return m + ':' + ('0' + (s % 60)).slice(-2);
+}
+
+function fmtWhen(iso) {
+  if (!iso) return '';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  var p = function (n) { return ('0' + n).slice(-2); };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+function renderBoard() {
+  var yr = boardYear();
+  el('view').innerHTML = yearBar() + '<div class="loader"><div class="spinner"></div></div>';
+  adminCall('yearBoard', { year: yr }).then(function (r) {
+    if (!r || !r.ok) {
+      el('view').innerHTML = yearBar() + '<div class="empty">' + esc((r && r.error) || 'مش قادر أجيب الترتيب') + '</div>';
+      return;
+    }
+    var rows = r.rows || [];
+    var html = yearBar();
+    html += '<div class="card">' +
+      '<p class="card-title">ترتيب ' + esc(r.year) + '</p>' +
+      '<p class="card-sub">' + rows.length + ' طالب · الترتيب على مجموع الامتحانات واللعبة (من ٢٠٠). لو الدرجات متساوية، الأسرع وقتًا يتقدّم.</p>';
+    if (!rows.length) {
+      html += '<div class="empty">مفيش طلاب في الصف ده.</div></div>';
+      el('view').innerHTML = html;
+      return;
+    }
+    html += '<div class="board">';
+    rows.forEach(function (x) {
+      var initial = esc((x.name || '?').trim().charAt(0));
+      var photo = x.photo
+        ? '<img class="board-photo" src="' + x.photo + '" alt="">'
+        : '<div class="board-photo board-initial">' + initial + '</div>';
+      var atts = x.attempts || [];
+      var attHtml = atts.length
+        ? '<details class="board-att"><summary>' + atts.length + ' محاولة لعبة</summary><ul>' +
+          atts.map(function (a) {
+            return '<li>' + esc(a.game) + ' — <b>' + a.score + '/' + a.max + '</b> (' + a.percent + '%) · ' +
+              fmtMs(a.ms) + ' · ' + esc(fmtWhen(a.at)) +
+              ' <button class="copy-btn" onclick="deleteAttempt(\'' + esc(a.id) + '\')">مسح</button></li>';
+          }).join('') + '</ul></details>'
+        : '<div class="board-sub">مفيش محاولات لعبة</div>';
+      html += '<div class="board-row' + (x.rank <= 3 ? ' top' : '') + '">' +
+        '<div class="board-rank">' + x.rank + '</div>' +
+        photo +
+        '<div class="board-main">' +
+          '<div class="board-name">' + esc(x.name) + '</div>' +
+          '<div class="board-sub">امتحانات ' + x.examPct + '% (' + x.exams + ') · لعبة ' + x.gamePct + '% (' + x.games + ') · ' + fmtMs(x.ms) + '</div>' +
+          attHtml +
+        '</div>' +
+        '<div class="board-total">' + (x.combined === null ? '—' : x.combined) + '</div>' +
+        '<div class="board-actions">' +
+          '<button class="btn btn-ghost btn-sm" onclick="pickStudentPhoto(\'' + esc(x.studentId) + '\')">' +
+            (x.photo ? 'تغيير الصورة' : 'إضافة صورة') + '</button>' +
+        '</div>' +
+      '</div>';
+    });
+    html += '</div></div>';
+    el('view').innerHTML = html;
+  }).catch(function (e) {
+    el('view').innerHTML = yearBar() + '<div class="empty">' + esc(e.message) + '</div>';
+  });
+}
+
+function deleteAttempt(id) {
+  if (!confirm('أمسح المحاولة دي؟')) return;
+  adminCall('deleteGameAttempt', { attemptId: id }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أمسح'); return; }
+    toast('اتمسحت');
+    renderBoard();
+  }).catch(function (e) { toast(e.message); });
+}
+
+function pickStudentPhoto(studentId) {
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.onchange = function () {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    toast('بجهّز الصورة…');
+    resizePhoto(f, function (dataUrl) {
+      adminCall('setStudentPhoto', { studentId: studentId, photo: dataUrl }).then(function (r) {
+        if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أحفظ الصورة'); return; }
+        toast('الصورة اتحفظت');
+        loadData();
+      }).catch(function (e) { toast(e.message); });
+    });
+  };
+  inp.click();
+}
+
+function resizePhoto(file, cb) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var size = 240;
+      var c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      var ctx = c.getContext('2d');
+      var s = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+      cb(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = function () { toast('الصورة مش مقروءة'); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
