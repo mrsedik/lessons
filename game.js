@@ -212,6 +212,37 @@ var GAME_DEFS = {
       { q: "Why is 25 not a multiple of 3?", opts: ["25 / 3 = 8 remainder 1", "3 x 8 = 25", "25 / 3 = 7 remainder 4"], correct: 0,
         why: "25 / 3 = 8 remainder 1. There is a remainder, so 25 is not a multiple of 3." }
     ]
+  },
+  "sequence-lab": {
+    title: "Sequence Lab",
+    lessonId: "ls_037f646f91",
+    kind: 'quiz',
+    intro: "Find the rule and the next number.",
+    cheer: "Sequence star!",
+    rounds: [
+      { q: "2, 4, 6, 8 - what is the rule?", opts: ["multiply by 2", "add 2", "subtract 2"], correct: 1,
+        why: "Each number is 2 more than the one before, so the rule is add 2." },
+      { q: "2, 4, 6, 8 - what comes next?", opts: ["9", "12", "10"], correct: 2,
+        why: "8 + 2 = 10." },
+      { q: "10, 8, 6 - what is the rule?", opts: ["subtract 2", "add 2", "divide by 2"], correct: 0,
+        why: "Each number is 2 less than the one before, so the rule is subtract 2." },
+      { q: "10, 8, 6 - what comes next?", opts: ["5", "4", "8"], correct: 1,
+        why: "6 - 2 = 4." },
+      { q: "2, 4, 8, 16 - what is the rule?", opts: ["add 2", "multiply by 4", "multiply by 2"], correct: 2,
+        why: "Each number is double the one before, so the rule is multiply by 2." },
+      { q: "2, 4, 8, 16 - what comes next?", opts: ["32", "24", "18"], correct: 0,
+        why: "16 x 2 = 32." },
+      { q: "8, 4, 2 - what is the rule?", opts: ["subtract 2", "divide by 2", "subtract 4"], correct: 1,
+        why: "Each number is half the one before, so the rule is divide by 2." },
+      { q: "8, 4, 2 - what comes next?", opts: ["0", "4", "1"], correct: 2,
+        why: "2 / 2 = 1." },
+      { q: "19, 14, 9 - what comes next?", opts: ["4", "5", "14"], correct: 0,
+        why: "The rule is subtract 5, and 9 - 5 = 4." },
+      { q: "6, 12, 24 - what comes next?", opts: ["26", "30", "48"], correct: 2,
+        why: "The rule is multiply by 2, and 24 x 2 = 48." },
+      { q: "Add 3, then multiply by 10. Start at 2. What is the third number?", opts: ["5", "50", "23"], correct: 1,
+        why: "2 + 3 = 5, then 5 x 10 = 50." }
+    ]
   }
 };
 
