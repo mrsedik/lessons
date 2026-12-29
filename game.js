@@ -129,9 +129,11 @@ function startGame(key) {
     onesDone: false,
     tensDone: false,
     finished: false,
-    answerShown: false
+    answerShown: false,
+    answers: []
   };
   G.startedAt = Date.now();
+  G.answers = def.rounds.map(function () { return { borrow: -1, ones: -1, tens: -1 }; });
   G.steps = gameSteps(def.rounds[0]);
   G.total = def.rounds.reduce(function (n, r) { return n + gameSteps(r).length; }, 0);
   document.querySelectorAll('#nav button').forEach(function (b) { b.classList.remove('active'); });
@@ -250,6 +252,7 @@ function gameAnswer(idx) {
   var ok = false, text = '';
 
   if (step.id === 'borrow') {
+    G.answers[G.ri].borrow = idx;
     ok = (idx === 1) === !!r.borrow;
     var bOnes = r.b % 10;
     if (r.borrow) {
@@ -263,6 +266,8 @@ function gameAnswer(idx) {
     }
     if (ok) G.borrowed = true;
   } else if (step.type === 'choice') {
+    if (step.id === 'onesSub') G.answers[G.ri].ones = idx;
+    if (step.id === 'tensSub') G.answers[G.ri].tens = idx;
     ok = idx === step.correct;
     var sum = step.q.replace('What is ', '').replace('?', '');
     text = ok
@@ -361,12 +366,12 @@ function renderGameEnd() {
 
 function gameSendResult() {
   if (!G || !G.key || !S.code) return;
+  /* the server marks the game itself; we only send what the child tapped */
   var payload = {
     code: S.code,
     gameKey: G.key,
     lessonId: G.lessonId,
-    score: G.score,
-    maxScore: G.total,
+    answers: G.answers,
     durationMs: G.startedAt ? (Date.now() - G.startedAt) : 0
   };
   api('saveGameResult', payload).then(function (r) {
@@ -374,14 +379,22 @@ function gameSendResult() {
     if (!box) return;
     if (r && r.ok) {
       box.className = 'gm-saved ok';
-      box.textContent = 'Score saved for ' + (S.name || 'you') + '.';
+      box.textContent = 'Score saved for ' + (S.name || 'you') + ': ' + r.score + ' out of ' + r.maxScore + '.';
+      if (typeof r.score === 'number' && r.score !== G.score) {
+        var big = document.querySelector('.gm-bigscore');
+        var sub = document.querySelector('.gm-end-sub');
+        if (big) big.innerHTML = r.percent + '<span>%</span>';
+        if (sub) sub.textContent = G.def.title + ' · ' + r.score + ' out of ' + r.maxScore;
+        G.score = r.score;
+        G.total = r.maxScore;
+      }
       if (!S.home) S.home = {};
       if (!S.home.games) S.home.games = {};
       S.home.games[G.key] = {
         attempts: r.attempts,
         best: r.last ? r.last.percent : 0,
-        bestScore: r.score,
-        bestMax: r.maxScore,
+        bestScore: (r.last && r.last.score) || r.score,
+        bestMax: (r.last && r.last.max) || r.maxScore,
         last: r.last
       };
     } else {
