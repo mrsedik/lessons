@@ -1,6 +1,6 @@
 /* لوحة تحكم المدرس */
 
-var A = { code: null, data: null, tab: 'overview', exam: null, questions: [], year: '' };
+var A = { code: null, data: null, tab: 'overview', exam: null, questions: [], year: '', studentsFor: '' };
 var AKEY = 'ms_admin_v1';
 
 /* ---------- login ---------- */
@@ -292,6 +292,7 @@ function newCodes(id) {
 function renderLessonsAdmin() {
   var lessons = byYear((A.data && A.data.lessons) || []);
   var html = yearBar();
+  html += lessonStudentsPanel();
   html += '<div class="card">' +
     '<p class="card-title">إضافة درس</p>' +
     '<p class="card-sub">الفيديو من يوتيوب (يفضّل Unlisted) — بيتشغّل جوه المنصة.</p>' +
@@ -331,10 +332,14 @@ function renderLessonsAdmin() {
           (l.youtubeId ? 'فيديو مربوط ✓' : 'من غير فيديو') +
           (l.hasPages ? ' · المذكرة مربوطة ✓' : '') +
           (l.examId ? ' · امتحان مربوط ✓' : ' · من غير امتحان') +
+          (l.students && l.students.length
+            ? ' · <b style="color:#0f766e">لطلبة محددين (' + l.students.length + ')</b>'
+            : ' · لكل طلبة السنة') +
           (l.desc ? ' · ' + esc(l.desc) : '') + '</p></div>' +
         '<div class="lesson-actions">' +
           '<button class="btn btn-sm ' + (open ? 'btn-close-lesson' : 'btn-primary') + '" onclick="toggleLesson(\'' + esc(l.id) + '\',' + (open ? 'false' : 'true') + ')">' +
             (open ? 'اقفل' : 'افتح') + '</button>' +
+          '<button class="btn btn-sm" onclick="openLessonStudents(\'' + esc(l.id) + '\')">الطلبة</button>' +
           '<button class="btn btn-danger btn-sm" onclick="removeLesson(\'' + esc(l.id) + '\')">حذف</button>' +
         '</div>' +
       '</div></div>';
@@ -349,6 +354,69 @@ function toggleLesson(id, makeVisible) {
     (A.data.lessons || []).forEach(function (l) { if (l.id === id) l.visible = open; });
     toast(open ? 'الدرس اتفتح للطلاب' : 'الدرس اتقفل');
     setTab('lessons');
+  }).catch(function (e) { toast((e && e.message) || 'مشكلة في الاتصال'); });
+}
+
+/* تحديد الدرس لطلبة معينين: من غير تحديد = كل طلبة السنة */
+function lessonStudentsPanel() {
+  var id = A.studentsFor;
+  if (!id) return '';
+  var lessons = (A.data && A.data.lessons) || [];
+  var l = null;
+  for (var i = 0; i < lessons.length; i++) if (lessons[i].id === id) l = lessons[i];
+  if (!l) return '';
+  var chosen = l.students || [];
+  var all = (A.data && A.data.students) || [];
+  var list = all.filter(function (s) { return (s.year || '') === (l.year || ''); });
+  list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+  var html = '<div class="card" style="border:2px solid #0f766e">' +
+    '<p class="card-title">طلبة درس: ' + esc(l.title) + '</p>' +
+    '<p class="card-sub">الدرس ده هيظهر للطلبة اللي عليها علامة بس. لو مفيش ولا علامة، كل طلبة ' +
+      esc(l.year || 'السنة') + ' هيشوفوه. الطالب اللي مش محدد مش هيشوف الدرس ولا الامتحان ولا اللعبة بتاعته.</p>';
+  if (!list.length) html += '<div class="empty">مفيش طلبة متسجلين في ' + esc(l.year || 'السنة دي') + '.</div>';
+  list.forEach(function (s) {
+    html += '<label style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f7;cursor:pointer">' +
+      '<input class="stu-pick" type="checkbox" value="' + esc(s.id) + '"' +
+        (chosen.indexOf(s.id) !== -1 ? ' checked' : '') + '>' +
+      '<span style="font-size:14px">' + esc(s.name) +
+        '<span class="badge gray" style="margin-inline-start:8px">' + esc(s.code) + '</span>' +
+        (s.active ? '' : '<span class="badge gray" style="margin-inline-start:6px">موقوف</span>') +
+      '</span></label>';
+  });
+  html += '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">' +
+    '<button class="btn btn-primary btn-sm" onclick="saveLessonStudents(\'' + esc(id) + '\')">حفظ التحديد</button>' +
+    '<button class="btn btn-sm" onclick="markAllStudents(true)">حدد الكل</button>' +
+    '<button class="btn btn-sm" onclick="markAllStudents(false)">امسح التحديد</button>' +
+    '<button class="btn btn-sm btn-danger" onclick="closeLessonStudents()">إلغاء</button>' +
+    '</div></div>';
+  return html;
+}
+
+function openLessonStudents(id) {
+  A.studentsFor = id;
+  renderLessonsAdmin();
+  window.scrollTo(0, 0);
+}
+
+function closeLessonStudents() {
+  A.studentsFor = '';
+  renderLessonsAdmin();
+}
+
+function markAllStudents(on) {
+  var boxes = document.querySelectorAll('.stu-pick');
+  for (var i = 0; i < boxes.length; i++) boxes[i].checked = !!on;
+}
+
+function saveLessonStudents(id) {
+  var ids = [];
+  var boxes = document.querySelectorAll('.stu-pick:checked');
+  for (var i = 0; i < boxes.length; i++) ids.push(boxes[i].value);
+  adminCall('updateLesson', { lessonId: id, students: ids }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أحفظ التحديد'); return; }
+    toast(ids.length ? 'الدرس بقى للطلبة المحددين بس (' + ids.length + ')' : 'الدرس بقى لكل طلبة السنة');
+    A.studentsFor = '';
+    loadData();
   }).catch(function (e) { toast((e && e.message) || 'مشكلة في الاتصال'); });
 }
 
