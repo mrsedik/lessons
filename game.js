@@ -67,6 +67,93 @@ var GAME_DEFS = {
       { q: 'A rectangle has ...', opts: ['4 sides and 4 corners', '3 sides and 3 corners', '4 sides and 2 corners'], correct: 0,
         why: 'A rectangle has 4 sides and 4 corners.' }
     ]
+  },
+  'chance-lab': {
+    title: "Chance Lab",
+    lessonId: 'ls_56de87b991',
+    kind: 'quiz',
+    intro: "Impossible, unlikely, likely or certain?",
+    cheer: "Chance star!",
+    rounds: [
+      { q: "Which word means it can never happen?", opts: ["impossible", "likely", "certain"], correct: 0,
+        why: "Impossible means it can never happen." },
+      { q: "Which word means it always happens?", opts: ["unlikely", "certain", "impossible"], correct: 1,
+        why: "Certain means it always happens." },
+      { q: "'The sun will come up tomorrow.' Which word?", opts: ["certain", "unlikely", "impossible"], correct: 0,
+        why: "The sun comes up every morning, so it is certain." },
+      { q: "'You will fly to the moon on a green table.' Which word?", opts: ["likely", "impossible", "certain"], correct: 1,
+        why: "A table cannot fly and you cannot fly to the moon, so it is impossible." },
+      { q: "A bag has 5 red cubes and 1 blue cube. Which is more likely?", opts: ["red", "blue", "the same"], correct: 0,
+        why: "5 red cubes and 1 blue cube: red is more likely." },
+      { q: "Jin has 5 cards: 2 black triangles, 1 black hexagon, 1 black circle, 1 white square. How many are black?", opts: ["2 of 5", "4 of 5", "1 of 5"], correct: 1,
+        why: "4 of the 5 cards are black, so a black shape is likely." },
+      { q: "Jin's cards: which is more likely, a triangle or a square?", opts: ["a triangle", "a square", "the same"], correct: 0,
+        why: "There are 2 triangles and only 1 square, so a triangle is more likely." },
+      { q: "Banko has 4 cards. How many possible cards can he pick?", opts: ["3", "4", "5"], correct: 1,
+        why: "4 cards means 4 possible shapes." },
+      { q: "A dot plot shows 1, 1, 2, 3, 3, 3. How many times was 3 scored?", opts: ["2", "3", "4"], correct: 1,
+        why: "3 appears three times." },
+      { q: "In 10 spins, 6 landed on red and 4 on blue. Which colour is more likely?", opts: ["red", "blue", "the same"], correct: 0,
+        why: "Red came up more often: 6 out of 10." }
+    ]
+  },
+  'number-lab': {
+    title: "Number Lab",
+    lessonId: 'ls_3013d623ea',
+    kind: 'quiz',
+    intro: "Big numbers: place value parts.",
+    cheer: "Number star!",
+    rounds: [
+      { q: "What is the value of the digit 4 in 494 283?", opts: ["400", "4 000", "400 000"], correct: 2,
+        why: "The 4 is in the hundred thousands place: 400 000." },
+      { q: "54 203 = 50 000 + ...", opts: ["4 000 + 200 + 3", "400 + 20 + 3", "40 000 + 200 + 3"], correct: 0,
+        why: "54 203 = 50 000 + 4 000 + 200 + 3." },
+      { q: "How many hundreds are in 4 375 069?", opts: ["0", "7", "60"], correct: 0,
+        why: "The hundreds digit is 0, so there is no hundreds part." },
+      { q: "'Two hundred and fifty thousand, three hundred' is ...", opts: ["250 300", "25 300", "253 000"], correct: 0,
+        why: "Two hundred and fifty thousand, three hundred = 250 300." },
+      { q: "In 4 942 836, what is the value of the digit 9?", opts: ["9 000", "90 000", "900 000"], correct: 2,
+        why: "The 9 is in the hundred thousands place: 900 000." },
+      { q: "In 254 135, which digit is in the thousands place?", opts: ["4", "5", "1"], correct: 0,
+        why: "254 135: the thousands digit is 4." },
+      { q: "Which is greater: 232 640 or 2 325 404?", opts: ["232 640", "2 325 404", "the same"], correct: 1,
+        why: "2 325 404 has millions, so it is greater." },
+      { q: "135 345 > 135 435. True or false?", opts: ["true", "false"], correct: 1,
+        why: "135 435 is greater, so the sentence is false." },
+      { q: "326 400 is the same as how many hundreds?", opts: ["326", "3 264", "32 640"], correct: 1,
+        why: "326 400 = 3 264 hundreds." },
+      { q: "Which number is four million, nine hundred and forty-two thousand, eight hundred and thirty-six?", opts: ["4 942 836", "494 283", "4 942 863"], correct: 0,
+        why: "4 942 836." }
+    ]
+  },
+  'rounding-lab': {
+    title: "Rounding Lab",
+    lessonId: 'ls_b32dc8cb8e',
+    kind: 'quiz',
+    intro: "Round big numbers to the nearest place.",
+    cheer: "Rounding star!",
+    rounds: [
+      { q: "To round a number, first find ...", opts: ["the digit in the place you are rounding to", "the biggest digit", "the last digit"], correct: 0,
+        why: "Find the digit in the place you are rounding to." },
+      { q: "The digit on the right is 5 or more. You ...", opts: ["round up", "keep the digit the same", "change it to zero"], correct: 0,
+        why: "5 or more means round up." },
+      { q: "The digit on the right is less than 5. You ...", opts: ["round up", "keep the digit the same", "add ten"], correct: 1,
+        why: "Less than 5 means keep the digit the same." },
+      { q: "The digits on the right of the place become ...", opts: ["the same", "zero", "bigger"], correct: 1,
+        why: "All the digits on the right change to zero." },
+      { q: "Round 494 283 to the nearest 100 000.", opts: ["400 000", "490 000", "500 000"], correct: 2,
+        why: "The 100 000s digit is 4 and the digit on its right is 9, so round up: 500 000." },
+      { q: "Round 494 283 to the nearest 10 000.", opts: ["490 000", "500 000", "480 000"], correct: 0,
+        why: "The 10 000s digit is 9 and the digit on its right is 4, so keep it: 490 000." },
+      { q: "Round 3 246 358 to the nearest 1 000.", opts: ["3 246 000", "3 247 000", "3 250 000"], correct: 0,
+        why: "The 1 000s digit is 6 and the digit on its right is 3, so keep it: 3 246 000." },
+      { q: "Round 3 246 358 to the nearest 10 000.", opts: ["3 240 000", "3 250 000", "3 200 000"], correct: 1,
+        why: "The 10 000s digit is 4 and the digit on its right is 6, so round up: 3 250 000." },
+      { q: "Round 65 324 to the nearest 1 000.", opts: ["65 000", "66 000", "70 000"], correct: 0,
+        why: "The 1 000s digit is 5 and the digit on its right is 3, so keep it: 65 000." },
+      { q: "Round 273 052 to the nearest 10 000.", opts: ["270 000", "273 000", "280 000"], correct: 0,
+        why: "The 10 000s digit is 7 and the digit on its right is 3, so keep it: 270 000." }
+    ]
   }
 };
 
