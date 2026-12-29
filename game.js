@@ -154,6 +154,64 @@ var GAME_DEFS = {
       { q: "Round 273 052 to the nearest 10 000.", opts: ["270 000", "273 000", "280 000"], correct: 0,
         why: "The 10 000s digit is 7 and the digit on its right is 3, so keep it: 270 000." }
     ]
+  },
+  "even-odd-lab": {
+    title: "Even Odd Lab",
+    lessonId: "ls_7eb6581a9a",
+    kind: 'quiz',
+    intro: "Odd or even? Add and subtract to find out.",
+    cheer: "Number star!",
+    rounds: [
+      { q: "An odd number has ...", opts: ["one left over", "nothing left over", "two left over"], correct: 0,
+        why: "An odd number has one left over." },
+      { q: "odd + even = ?", opts: ["even", "odd", "the same"], correct: 1,
+        why: "An odd plus an even is odd: it is an even number plus one more." },
+      { q: "7 + 6 = 13. Is 13 odd or even?", opts: ["odd", "even", "both"], correct: 0,
+        why: "7 + 6 = 13, and 13 has one left over, so it is odd." },
+      { q: "5 + 8 is odd because it is ...", opts: ["an even number plus one more", "two odd numbers", "a big number"], correct: 0,
+        why: "Each total is odd because it is an even number plus one more." },
+      { q: "10 - 4 = 6. Is 6 odd or even?", opts: ["even", "odd", "both"], correct: 0,
+        why: "10 - 4 = 6, and 6 splits into pairs, so it is even." },
+      { q: "10 - 3 = 7. Is 7 odd or even?", opts: ["even", "odd", "neither"], correct: 1,
+        why: "10 - 3 = 7. Taking an odd number away leaves one behind, so 7 is odd." },
+      { q: "63 - 24: even or odd answer?", opts: ["odd", "even", "it could be either"], correct: 0,
+        why: "Odd minus even leaves one behind, so the answer is odd." },
+      { q: "144 - 78: even or odd answer?", opts: ["odd", "even", "it could be either"], correct: 1,
+        why: "Even minus even: the answer is even." },
+      { q: "87 - 49: even or odd answer?", opts: ["even", "odd", "it could be either"], correct: 0,
+        why: "Odd minus odd: the answer is even." },
+      { q: "268 - 135: even or odd answer?", opts: ["even", "it could be either", "odd"], correct: 2,
+        why: "Even minus odd leaves one behind, so the answer is odd." }
+    ]
+  },
+  "factor-lab": {
+    title: "Factor Lab",
+    lessonId: "ls_6219c86ea2",
+    kind: 'quiz',
+    intro: "Factor pairs, multiples and remainders.",
+    cheer: "Factor star!",
+    rounds: [
+      { q: "Two numbers that multiply to give a number are a ...", opts: ["multiple", "factor pair", "sequence"], correct: 1,
+        why: "Two numbers that multiply to give a number are a factor pair." },
+      { q: "1 x 35 = 35. So 1 and 35 are ...", opts: ["a factor pair of 35", "a multiple of 35", "not factors"], correct: 0,
+        why: "1 x 35 = 35, so 1 and 35 are a factor pair of 35." },
+      { q: "5 x ? = 35", opts: ["6", "7", "8"], correct: 1,
+        why: "5 x 7 = 35 with no remainder." },
+      { q: "The factor pairs of 35 are 1 and 35, and ...", opts: ["2 and 17", "5 and 7", "3 and 11"], correct: 1,
+        why: "The factor pairs of 35 are 1 and 35, and 5 and 7." },
+      { q: "30 is the multiple. One factor is 6. The other factor is ...", opts: ["5", "6", "4"], correct: 0,
+        why: "30 / 6 = 5, and 6 x 5 = 30, so the other factor is 5." },
+      { q: "Is 42 a multiple of 4?", opts: ["Yes", "No, there is a remainder", "Yes, 4 x 10 = 40"], correct: 1,
+        why: "42 / 4 = 10 remainder 2, so 42 is not a multiple of 4." },
+      { q: "42 / 4 = 10 remainder ...", opts: ["1", "2", "3"], correct: 1,
+        why: "42 / 4 = 10 remainder 2." },
+      { q: "The factor pair diagram shows 9 and 4. The multiple is ...", opts: ["36", "13", "94"], correct: 0,
+        why: "9 x 4 = 36, so 36 is the multiple." },
+      { q: "The diagram shows 24 with the factor 8. The other factor is ...", opts: ["3", "4", "6"], correct: 0,
+        why: "24 / 8 = 3, and 3 x 8 = 24." },
+      { q: "Why is 25 not a multiple of 3?", opts: ["25 / 3 = 8 remainder 1", "3 x 8 = 25", "25 / 3 = 7 remainder 4"], correct: 0,
+        why: "25 / 3 = 8 remainder 1. There is a remainder, so 25 is not a multiple of 3." }
+    ]
   }
 };
 
