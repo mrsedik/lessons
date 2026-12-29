@@ -367,36 +367,41 @@ function renderGameEnd() {
 function gameSendResult() {
   if (!G || !G.key || !S.code) return;
   /* the server marks the game itself; we only send what the child tapped */
+  var gk = G.key, gLesson = G.lessonId, gAnswers = G.answers;
   var payload = {
     code: S.code,
-    gameKey: G.key,
-    lessonId: G.lessonId,
-    answers: G.answers,
+    gameKey: gk,
+    lessonId: gLesson,
+    answers: gAnswers,
     durationMs: G.startedAt ? (Date.now() - G.startedAt) : 0
   };
   api('saveGameResult', payload).then(function (r) {
-    var box = document.getElementById('gm-saved');
-    if (!box) return;
-    if (r && r.ok) {
-      box.className = 'gm-saved ok';
-      box.textContent = 'Score saved for ' + (S.name || 'you') + ': ' + r.score + ' out of ' + r.maxScore + '.';
-      if (typeof r.score === 'number' && r.score !== G.score) {
-        var big = document.querySelector('.gm-bigscore');
-        var sub = document.querySelector('.gm-end-sub');
-        if (big) big.innerHTML = r.percent + '<span>%</span>';
-        if (sub) sub.textContent = G.def.title + ' · ' + r.score + ' out of ' + r.maxScore;
-        G.score = r.score;
-        G.total = r.maxScore;
-      }
+    var ok = !!(r && r.ok);
+    if (ok) {
+      /* keep the session in step even if the child has already moved on */
       if (!S.home) S.home = {};
       if (!S.home.games) S.home.games = {};
-      S.home.games[G.key] = {
+      S.home.games[gk] = {
         attempts: r.attempts,
         best: r.last ? r.last.percent : 0,
         bestScore: (r.last && r.last.score) || r.score,
         bestMax: (r.last && r.last.max) || r.maxScore,
         last: r.last
       };
+    }
+    var box = document.getElementById('gm-saved');
+    if (!box) return;
+    if (ok) {
+      box.className = 'gm-saved ok';
+      box.textContent = 'Score saved for ' + (S.name || 'you') + ': ' + r.score + ' out of ' + r.maxScore + '.';
+      if (typeof r.score === 'number' && G && r.score !== G.score) {
+        var big = document.querySelector('.gm-bigscore');
+        var sub = document.querySelector('.gm-end-sub');
+        if (big) big.innerHTML = r.percent + '<span>%</span>';
+        if (sub) sub.textContent = G.def.title + ' \u00b7 ' + r.score + ' out of ' + r.maxScore;
+        G.score = r.score;
+        G.total = r.maxScore;
+      }
     } else {
       box.className = 'gm-saved bad';
       box.textContent = 'Score could not be saved. Play again when you have internet.';
