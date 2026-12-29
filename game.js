@@ -383,9 +383,9 @@ function gameSendResult() {
       if (!S.home.games) S.home.games = {};
       S.home.games[gk] = {
         attempts: r.attempts,
-        best: r.last ? r.last.percent : 0,
-        bestScore: (r.last && r.last.score) || r.score,
-        bestMax: (r.last && r.last.max) || r.maxScore,
+        best: (typeof r.best === 'number') ? r.best : (r.last ? r.last.percent : 0),
+        bestScore: (typeof r.bestScore === 'number') ? r.bestScore : r.score,
+        bestMax: (typeof r.bestMax === 'number') ? r.bestMax : r.maxScore,
         last: r.last
       };
     }
