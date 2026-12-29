@@ -101,6 +101,10 @@
         <svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>
         Tests
       </button>
+      <button data-v="games" onclick="go('games')">
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="3"/><path d="M7 10.5v3"/><path d="M5.5 12h3"/><circle cx="16" cy="11" r="0.9"/><circle cx="18" cy="13" r="0.9"/></svg>
+        Games
+      </button>
       <button data-v="results" onclick="go('results')">
         <svg viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19H2"/></svg>
         My results
@@ -278,6 +282,7 @@ function go(view) {
   });
   if (view === 'lessons') renderLessons();
   else if (view === 'exams') renderExams();
+  else if (view === 'games') renderGames();
   else if (view === 'results') renderResults();
   window.scrollTo(0, 0);
 }
@@ -357,10 +362,10 @@ function openLesson(id) {
       '<h2 class="card-title" style="margin-bottom:4px">' + esc(l.title) + '</h2>' +
       (l.desc ? '<p style="color:#64748b;font-size:13px;margin:0 0 6px">' + esc(l.desc) + '</p>' : '') +
       examTop +
+      gameBox +
       media +
       body +
       pagesBox +
-      gameBox +
       examBottom +
     '</div>';
   if (l.hasPages) loadLessonPages(l.id);
@@ -380,11 +385,18 @@ function renderExams() {
       var badge = x.best === null
         ? '<span class="badge gray">Not taken yet</span>'
         : '<span class="badge green">Best score ' + x.best + '%</span>';
+      var lessonForExam = null;
+      ((S.home && S.home.lessons) || []).forEach(function (l) { if (l.examId === x.id) lessonForExam = l; });
+      var gameLine = (lessonForExam && typeof gameForLesson === 'function' && gameForLesson(lessonForExam.id))
+        ? '<button class="btn btn-game btn-sm" style="margin-top:9px" onclick="event.stopPropagation();openLesson(\'' +
+            esc(lessonForExam.id) + '\')">Play the game ▶</button>'
+        : '';
       html += '<div class="list-item" onclick="startExam(\'' + esc(x.id) + '\')">' +
         '<div class="ico amber">✎</div>' +
         '<div style="min-width:0"><h3>' + esc(x.title) + '</h3>' +
         (x.lessonTitle ? '<p class="exam-lesson">' + esc(x.lessonTitle) + '</p>' : '') +
-        '<p>' + x.questionsCount + ' questions · ' + x.maxScore + ' marks · ' + badge + '</p></div>' +
+        '<p>' + x.questionsCount + ' questions · ' + x.maxScore + ' marks · ' + badge + '</p>' +
+        gameLine + '</div>' +
         '<div class="go">›</div></div>';
     });
   }
@@ -511,6 +523,43 @@ function renderResult() {
   window.scrollTo(0, 0);
 }
 
+function renderGames() {
+  var lessons = (S.home && S.home.lessons) || [];
+  var saved = (S.home && S.home.games) || {};
+  var list = [];
+  lessons.forEach(function (l) {
+    if (typeof gameForLesson !== 'function') return;
+    var key = gameForLesson(l.id);
+    if (key && GAME_DEFS[key]) list.push({ key: key, lesson: l, def: GAME_DEFS[key] });
+  });
+  var html = '';
+  if (!list.length) {
+    var ny3 = S.home && S.home.student && S.home.student.noYear;
+    html = ny3
+      ? '<div class="empty">Your year is not set yet.<br>Ask Mr Sedik to set your year and the games will appear here.</div>'
+      : '<div class="empty">No games for your year yet.<br>They appear here as soon as Mr Sedik opens a lesson with a game.</div>';
+  } else {
+    list.forEach(function (g) {
+      var sc = saved[g.key];
+      var line;
+      if (sc && sc.last) {
+        line = '<span class="badge green">Last score ' + sc.last.score + ' / ' + sc.last.max + '</span>';
+        if (sc.attempts > 1) line += ' <span class="badge gray">best ' + sc.bestScore + ' / ' + sc.bestMax + '</span>';
+      } else {
+        line = '<span class="badge gray">Not played yet</span>';
+      }
+      html += '<div class="list-item" onclick="startGame(\'' + g.key + '\')">' +
+        '<div class="ico amber">▶</div>' +
+        '<div style="min-width:0"><h3>' + esc(g.def.title) + '</h3>' +
+        '<p>' + esc(g.lesson.title) + '</p>' +
+        '<p>' + line + '</p></div>' +
+        '<div class="go">›</div></div>';
+    });
+    html += '<p class="note">Games are not tests. Play as many times as you like, your last score is the one that shows.</p>';
+  }
+  el('view').innerHTML = html;
+}
+
 function renderResults() {
   api('myResults', { code: S.code }).then(function (r) {
     if (!r || !r.ok) { el('view').innerHTML = '<div class="empty">' + esc((r && r.error) || 'Could not load results') + '</div>'; return; }
@@ -578,6 +627,8 @@ function openParentApp(r) {
     });
   }
 
+  html += '<div class="section-head"><h3>Games</h3></div><div id="pr-games"><div class="loader"><div class="spinner"></div></div></div>';
+
   var rows = r.results || [];
   html += '<div class="section-head"><h3>Score history</h3></div>';
   if (!rows.length) {
@@ -622,7 +673,29 @@ function loadParentRank() {
       '</div>' +
       '<p class="rank-note">Only ' + esc(me.name) + "'s own numbers are shown here." + '</p>' +
       '</div>';
+    renderParentGames(r.games || []);
   }).catch(function () { box.innerHTML = ''; });
+}
+
+function renderParentGames(games) {
+  var box = document.getElementById('pr-games');
+  if (!box) return;
+  if (!games.length) {
+    box.innerHTML = '<div class="empty">No games played yet.</div>';
+    return;
+  }
+  box.innerHTML = games.map(function (g) {
+    var last = g.last
+      ? '<span class="badge ' + (g.last.percent >= 50 ? 'green' : 'red') + '">Last score ' + g.last.score + ' / ' + g.last.max + '</span>'
+      : '<span class="badge gray">Not played</span>';
+    var best = (g.attempts > 1)
+      ? '<span class="badge gray">best ' + g.bestScore + ' / ' + g.bestMax + '</span>'
+      : '';
+    return '<div class="list-item" style="cursor:default">' +
+      '<div class="ico amber">▶</div>' +
+      '<div style="min-width:0"><h3>' + esc(g.title) + '</h3>' +
+      '<p>' + last + ' ' + best + (g.attempts ? ' · attempts: ' + g.attempts : '') + '</p></div></div>';
+  }).join('');
 }
 
 function showResume(s) {

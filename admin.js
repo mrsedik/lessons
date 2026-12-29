@@ -109,6 +109,7 @@ function setTab(tab) {
   else if (tab === 'exams') renderExamsAdmin();
   else if (tab === 'results') renderResultsAdmin();
   else if (tab === 'board') renderBoard();
+  else if (tab === 'games') renderGamesAdmin();
   window.scrollTo(0, 0);
 }
 
@@ -698,6 +699,59 @@ function renderBoard() {
   }).catch(function (e) {
     el('view').innerHTML = yearBar() + '<div class="empty">' + esc(e.message) + '</div>';
   });
+}
+
+function renderGamesAdmin() {
+  el('view').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  adminCall('gamesOverview', {}).then(function (r) {
+    if (!r || !r.ok) {
+      el('view').innerHTML = '<div class="empty">' + esc((r && r.error) || 'مش قادر أجيب الألعاب') + '</div>';
+      return;
+    }
+    var games = r.games || [];
+    var html = '<div class="card">' +
+      '<p class="card-title">الألعاب</p>' +
+      '<p class="card-sub">كل لعبة وعدد محاولاتها ومتوسط الدرجات. الدرجة بتتحسب على السيرفر من إجابات الطالب، مش من المتصفح.</p>';
+    if (!games.length) {
+      html += '<div class="empty">مفيش ألعاب.</div></div>';
+      el('view').innerHTML = html;
+      return;
+    }
+    games.forEach(function (g) {
+      var rows = g.rows || [];
+      html += '<div class="board-row" style="grid-template-columns:1fr auto">' +
+        '<div class="board-main">' +
+          '<div class="board-name">' + esc(g.title) + '</div>' +
+          '<div class="board-sub">' + esc(g.lessonTitle || 'درس محذوف') + ' · ' +
+            (g.visible ? 'الدرس ظاهر للطلاب' : 'الدرس مخفي') + '</div>' +
+          '<div class="board-sub">' + g.attempts + ' محاولة · ' + g.students + ' طالب · متوسط ' +
+            g.avg + '% · أفضل ' + g.best + '%</div>' +
+          (rows.length
+            ? '<details class="board-att"><summary>كل المحاولات (' + rows.length + ')</summary><ul>' +
+              rows.map(function (a) {
+                return '<li>' + esc(a.student) + ' (' + esc(a.year) + ') — <b>' + a.score + '/' + a.max + '</b> (' +
+                  a.percent + '%) · ' + fmtMs(a.ms) + ' · ' + esc(fmtWhen(a.at)) +
+                  ' <button class="copy-btn" onclick="deleteGameAttemptRow(\'' + esc(a.id) + '\')">مسح</button></li>';
+              }).join('') + '</ul></details>'
+            : '<div class="board-sub">مفيش محاولات لسه</div>') +
+        '</div>' +
+        '<div class="board-total">' + g.attempts + '</div>' +
+      '</div>';
+    });
+    html += '</div>';
+    el('view').innerHTML = html;
+  }).catch(function (e) {
+    el('view').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
+  });
+}
+
+function deleteGameAttemptRow(id) {
+  if (!confirm('أمسح المحاولة دي؟')) return;
+  adminCall('deleteGameAttempt', { attemptId: id }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أمسح'); return; }
+    toast('اتمسحت');
+    renderGamesAdmin();
+  }).catch(function (e) { toast(e.message); });
 }
 
 function deleteAttempt(id) {
