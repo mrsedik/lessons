@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 
@@ -147,6 +147,7 @@
 </section>
 
 <script src="app.js?v=16"></script>
+<script src="game.js?v=1"></script>
 <script>
 /* ================== app state ================== */
 var S = {
@@ -344,6 +345,7 @@ function openLesson(id) {
         '<p class="exam-cta-hint">Test yourself on this lesson. Marked instantly.</p>' +
       '</div>'
     : '<p class="video-cap" style="margin:14px 0 0">Lesson test coming soon</p>';
+  var gameBox = (typeof gameCTA === 'function') ? gameCTA(l.id) : '';
   var examBottom = l.examId
     ? '<div class="exam-cta bottom">' +
         '<button class="btn btn-ghost" onclick="startExam(\'' + esc(l.examId) + '\')">Lesson test ✎</button>' +
@@ -358,6 +360,7 @@ function openLesson(id) {
       media +
       body +
       pagesBox +
+      gameBox +
       examBottom +
     '</div>';
   if (l.hasPages) loadLessonPages(l.id);
