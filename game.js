@@ -120,7 +120,7 @@ function gameCTA(lessonId) {
   }
   return '<div class="gm-cta">' +
       '<button class="btn btn-game" onclick="startGame(\'' + key + '\')">Play the game ▶</button>' +
-      '<p class="gm-cta-hint">' + def.intro + ' Tap and cross out by yourself.</p>' +
+      '<p class="gm-cta-hint">' + def.intro + (def.kind === 'quiz' ? '' : ' Tap and cross out by yourself.') + '</p>' +
       bestLine +
     '</div>';
 }
