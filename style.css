@@ -363,3 +363,36 @@ details.help li b{color:var(--primary-dark)}
 .gm-review ul{margin:0;padding-left:18px;font-size:13.5px;color:#7c2d12}
 .gm-review li{margin:3px 0}
 .gm-end .btn{width:100%}
+.gm-saved{margin:10px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
+.gm-saved.ok{color:var(--ok);font-weight:700}
+.gm-saved.bad{color:var(--bad);font-weight:700}
+
+/* ---------- parent: class rank card ---------- */
+.rank-card{margin:14px 0 4px;padding:16px;border-radius:18px;border:1px solid #bfdbfe;
+  background:linear-gradient(140deg,#eff6ff,#f8fafc);box-shadow:var(--shadow)}
+.rank-kicker{margin:0 0 4px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:#1d4ed8;font-weight:800}
+.rank-line{margin:0 0 12px;font-size:16px;line-height:1.5}
+.rank-line b{color:#1d4ed8}
+.rank-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.rank-stats div{background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px 4px}
+.rank-stats b{display:block;font-size:17px;color:var(--primary-dark)}
+.rank-stats span{font-size:11px;color:var(--muted)}
+.rank-note{margin:10px 0 0;font-size:11.5px;color:var(--muted);text-align:center}
+
+/* ---------- admin: year board ---------- */
+.board{display:flex;flex-direction:column;gap:10px}
+.board-row{display:grid;grid-template-columns:34px 44px 1fr auto;gap:10px;align-items:center;
+  padding:10px;border:1px solid var(--border);border-radius:14px;background:#fff}
+.board-row.top{border-color:#fcd34d;background:#fffbeb}
+.board-rank{font-weight:800;font-size:16px;color:#334155;text-align:center}
+.board-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#e2e8f0}
+.board-initial{display:grid;place-items:center;font-weight:800;color:#0f766e;font-size:17px}
+.board-main{min-width:0}
+.board-name{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board-sub{font-size:11.5px;color:#64748b;margin-top:1px}
+.board-total{font-weight:800;font-size:18px;color:#0f766e;min-width:44px;text-align:center}
+.board-att{margin-top:4px;font-size:11.5px;color:#475569}
+.board-att summary{cursor:pointer;color:#0f766e;font-weight:700}
+.board-att ul{margin:6px 0 0;padding-left:16px}
+.board-actions{grid-column:1 / -1;display:flex;gap:8px;justify-content:flex-end}

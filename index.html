@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 
@@ -147,7 +147,7 @@
 </section>
 
 <script src="app.js?v=16"></script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 <script>
 /* ================== app state ================== */
 var S = {
@@ -396,6 +396,7 @@ function startExam(id) {
   api('getExam', { code: S.code, examId: id }).then(function (r) {
     if (!r || !r.ok) { toast((r && r.error) || 'Could not open the test'); go('exams'); return; }
     S.exam = r;
+    S.examStart = Date.now();
     S.qi = 0;
     S.answers = {};
     renderQuestion();
@@ -472,7 +473,7 @@ function submitExam() {
   if (!confirm(msg)) return;
 
   el('view').innerHTML = '<div class="loader"><div class="spinner"></div><p style="color:#64748b;font-size:14px;margin-top:10px">Marking...</p></div>';
-  api('submitExam', { code: S.code, examId: S.exam.exam.id, answers: S.answers }).then(function (r) {
+  api('submitExam', { code: S.code, examId: S.exam.exam.id, answers: S.answers, durationMs: S.examStart ? (Date.now() - S.examStart) : 0 }).then(function (r) {
     if (!r || !r.ok) { toast((r && r.error) || 'Could not submit'); return; }
     S.result = r.result;
     renderResult();
@@ -559,7 +560,8 @@ function openParentApp(r) {
     '<div class="stat"><b>' + st.examsDone + '</b><span>tests taken</span></div>' +
     '<div class="stat"><b>' + st.average + '%</b><span>average</span></div>' +
     '<div class="stat"><b>' + st.examsTotal + '</b><span>tests available</span></div>' +
-    '</div>';
+    '</div>' +
+    '<div id="pr-rank"></div>';
 
   var exams = r.exams || [];
   html += '<div class="section-head"><h3>Tests</h3></div>';
@@ -592,11 +594,36 @@ function openParentApp(r) {
   }
   html += '<p class="note">You see ' + esc(r.child.name) + "'s results only, no other student's data.</p>";
   el('parent-view').innerHTML = html;
+  loadParentRank();
   window.scrollTo(0, 0);
 }
 
 /* ================== boot ================== */
 var RESUME = null;
+
+function ordinal(n) {
+  var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+function loadParentRank() {
+  var box = document.getElementById('pr-rank');
+  if (!box) return;
+  api('yearBoard', { parentCode: S.code }).then(function (r) {
+    if (!r || !r.ok || !r.me) { box.innerHTML = ''; return; }
+    var me = r.me;
+    box.innerHTML = '<div class="rank-card">' +
+      '<p class="rank-kicker">Class ranking · ' + esc(r.year || '') + '</p>' +
+      '<p class="rank-line">' + esc(me.name) + ' is <b>' + ordinal(me.rank) + '</b> out of ' + r.size + '</p>' +
+      '<div class="rank-stats">' +
+        '<div><b>' + me.examPct + '%</b><span>tests</span></div>' +
+        '<div><b>' + me.gamePct + '%</b><span>games</span></div>' +
+        '<div><b>' + (me.combined === null ? '—' : me.combined) + '</b><span>total</span></div>' +
+      '</div>' +
+      '<p class="rank-note">Only ' + esc(me.name) + "'s own numbers are shown here." + '</p>' +
+      '</div>';
+  }).catch(function () { box.innerHTML = ''; });
+}
 
 function showResume(s) {
   RESUME = s;

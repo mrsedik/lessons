@@ -75,10 +75,17 @@ function gameCTA(lessonId) {
   var key = gameForLesson(lessonId);
   if (!key) return '';
   var def = GAME_DEFS[key];
-  var best = gameBest(key);
-  var bestLine = best
-    ? '<p class="gm-best">Your best: <b>' + best.score + ' / ' + best.total + '</b></p>'
-    : '<p class="gm-best gm-best-empty">Play it once and your score shows here.</p>';
+  var server = (S.home && S.home.games && S.home.games[key]) || null;
+  var bestLine;
+  if (server && server.last) {
+    bestLine = '<p class="gm-best">Last score: <b>' + server.last.score + ' / ' + server.last.max + '</b>' +
+      (server.attempts > 1 ? ' · best ' + server.bestScore + ' / ' + server.bestMax : '') + '</p>';
+  } else {
+    var local = gameBest(key);
+    bestLine = local
+      ? '<p class="gm-best">Your best: <b>' + local.score + ' / ' + local.total + '</b></p>'
+      : '<p class="gm-best gm-best-empty">Play it once and your score shows here.</p>';
+  }
   return '<div class="gm-cta">' +
       '<button class="btn btn-game" onclick="startGame(\'' + key + '\')">Play the game ▶</button>' +
       '<p class="gm-cta-hint">' + def.intro + ' Tap and cross out by yourself.</p>' +
@@ -121,6 +128,7 @@ function startGame(key) {
     finished: false,
     answerShown: false
   };
+  G.startedAt = Date.now();
   G.steps = gameSteps(def.rounds[0]);
   G.total = def.rounds.reduce(function (n, r) { return n + gameSteps(r).length; }, 0);
   document.querySelectorAll('#nav button').forEach(function (b) { b.classList.remove('active'); });
@@ -315,6 +323,7 @@ function renderGameEnd() {
 
   var headline = pct >= 90 ? 'Borrowing champion!' : pct >= 70 ? 'Well done!' : pct >= 50 ? 'Good try!' : 'Keep going!';
   var isBest = gameSaveBest(G.key, G.score, G.total);
+  gameSendResult();
 
   var missedHTML = '';
   if (G.missed.length) {
@@ -337,9 +346,47 @@ function renderGameEnd() {
       '<h2 class="gm-end-title">' + headline + '</h2>' +
       '<p class="gm-end-sub">' + G.def.title + ' · ' + G.score + ' out of ' + G.total + '</p>' +
       (isBest ? '<p class="gm-bestline">New best score!</p>' : '') +
+      '<p class="gm-saved" id="gm-saved">Saving your score…</p>' +
       missedHTML +
       '<button class="btn btn-primary" style="margin-top:18px" onclick="startGame(\'' + G.key + '\')">Play again</button>' +
       '<button class="btn btn-ghost" style="margin-top:10px" onclick="exitGame()">Back to the lesson</button>' +
     '</div>';
   window.scrollTo(0, 0);
+}
+
+/* ---------- sending the score to the server ---------- */
+
+function gameSendResult() {
+  if (!G || !G.key || !S.code) return;
+  var payload = {
+    code: S.code,
+    gameKey: G.key,
+    lessonId: G.lessonId,
+    score: G.score,
+    maxScore: G.total,
+    durationMs: G.startedAt ? (Date.now() - G.startedAt) : 0
+  };
+  api('saveGameResult', payload).then(function (r) {
+    var box = document.getElementById('gm-saved');
+    if (!box) return;
+    if (r && r.ok) {
+      box.className = 'gm-saved ok';
+      box.textContent = 'Score saved for ' + (S.name || 'you') + '.';
+      if (!S.home) S.home = {};
+      if (!S.home.games) S.home.games = {};
+      S.home.games[G.key] = {
+        attempts: r.attempts,
+        best: r.last ? r.last.percent : 0,
+        bestScore: r.score,
+        bestMax: r.maxScore,
+        last: r.last
+      };
+    } else {
+      box.className = 'gm-saved bad';
+      box.textContent = 'Score could not be saved. Play again when you have internet.';
+    }
+  }).catch(function () {
+    var box = document.getElementById('gm-saved');
+    if (box) { box.className = 'gm-saved bad'; box.textContent = 'Score could not be saved. Play again when you have internet.'; }
+  });
 }
