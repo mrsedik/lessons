@@ -722,7 +722,7 @@ function renderGamesAdmin() {
       html += '<div class="board-row" style="grid-template-columns:1fr auto">' +
         '<div class="board-main">' +
           '<div class="board-name">' + esc(g.title) + '</div>' +
-          '<div class="board-sub">' + esc(g.lessonTitle || 'درس محذوف') + ' · ' +
+          '<div class="board-sub">' + esc(g.year || '') + ' · ' + esc(g.lessonTitle || 'درس محذوف') + ' · ' +
             (g.visible ? 'الدرس ظاهر للطلاب' : 'الدرس مخفي') + '</div>' +
           '<div class="board-sub">' + g.attempts + ' محاولة · ' + g.students + ' طالب · متوسط ' +
             g.avg + '% · أفضل ' + g.best + '%</div>' +
