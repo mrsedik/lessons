@@ -746,6 +746,303 @@ var GAME_DEFS = {
       { q: "10 shared into groups of 6 and 4. Is that equal sharing?", opts: ["no", "yes", "only if the total is 10"], correct: 0,
         why: "6 and 4 are not the same number." }
     ]
+  },
+  "whichway-lab": {
+    "title": "Which Way Lab",
+    "lessonId": "ls_ed6f1893f6",
+    "kind": "quiz",
+    "shuffle": true,
+    "timer": 30,
+    "intro": "Look at the arrow or the picture, then say which way it moves. 8 questions with a timer.",
+    "cheer": "Direction star!",
+    "rounds": [
+      {
+        "data": "Arrows on the page: ↑  ↓  ←  →",
+        "q": "Which arrow points down?",
+        "opts": [
+          "↑",
+          "↓",
+          "→"
+        ],
+        "correct": 1,
+        "why": "The arrow with the point at the bottom points down."
+      },
+      {
+        "data": "Arrows on the page: ↑  ↓  ←  →",
+        "q": "Which arrow points left?",
+        "opts": [
+          "←",
+          "→",
+          "↓"
+        ],
+        "correct": 0,
+        "why": "The arrow with the point on the left points left."
+      },
+      {
+        "data": "Picture: a bird flies from the grass up into the sky.",
+        "q": "Which way does the bird move?",
+        "opts": [
+          "down",
+          "up",
+          "left"
+        ],
+        "correct": 1,
+        "why": "From the grass to the sky is upwards."
+      },
+      {
+        "data": "Picture: a ball rolls off the table and falls to the floor.",
+        "q": "Which way does the ball move?",
+        "opts": [
+          "up",
+          "down",
+          "right"
+        ],
+        "correct": 1,
+        "why": "From the table to the floor is downwards."
+      },
+      {
+        "data": "Picture: a lift goes from the ground floor to the top floor.",
+        "q": "Which way does the lift move?",
+        "opts": [
+          "down",
+          "across",
+          "up"
+        ],
+        "correct": 2,
+        "why": "To a higher floor is up."
+      },
+      {
+        "data": "Picture: a car drives from the left side of the picture to the right side.",
+        "q": "Which way does the car move?",
+        "opts": [
+          "left",
+          "right",
+          "up"
+        ],
+        "correct": 1,
+        "why": "It starts on the left and goes to the right, so it moves right."
+      },
+      {
+        "data": "Picture: a girl walks the way she is facing.",
+        "q": "Is she walking forwards or backwards?",
+        "opts": [
+          "forwards",
+          "backwards",
+          "sideways"
+        ],
+        "correct": 0,
+        "why": "Walking the way you face is forwards."
+      },
+      {
+        "data": "Picture: a leaf falls from the tree down to the ground.",
+        "q": "Which way does the leaf move?",
+        "opts": [
+          "up",
+          "left",
+          "down"
+        ],
+        "correct": 2,
+        "why": "From the tree to the ground is down."
+      }
+    ]
+  },
+  "position-lab": {
+    "title": "Position Lab",
+    "lessonId": "ls_f2979ce624",
+    "kind": "quiz",
+    "shuffle": true,
+    "timer": 30,
+    "intro": "Read the picture, then choose the right position word. 8 questions with a timer.",
+    "cheer": "Position star!",
+    "rounds": [
+      {
+        "data": "Picture: a cat sits on top of a box. A ball is on the floor under the box.",
+        "q": "Where is the ball?",
+        "opts": [
+          "above the box",
+          "under the box",
+          "next to the box"
+        ],
+        "correct": 1,
+        "why": "The ball is lower than the box, so it is under the box."
+      },
+      {
+        "data": "Picture: a cat sits on top of a box. A ball is on the floor under the box.",
+        "q": "Where is the cat?",
+        "opts": [
+          "above the box",
+          "under the box",
+          "behind the box"
+        ],
+        "correct": 0,
+        "why": "The cat is on top, so it is above the box."
+      },
+      {
+        "data": "Picture: a starfish is under the bridge. A red fish is in front of the bridge.",
+        "q": "Where is the starfish?",
+        "opts": [
+          "above the bridge",
+          "under the bridge",
+          "behind the bridge"
+        ],
+        "correct": 1,
+        "why": "The starfish is lower than the bridge, so it is under it."
+      },
+      {
+        "data": "Picture: a starfish is under the bridge. A red fish is in front of the bridge.",
+        "q": "Which one is under the bridge?",
+        "opts": [
+          "the red fish",
+          "the starfish",
+          "the bridge itself"
+        ],
+        "correct": 1,
+        "why": "The starfish is the one under the bridge."
+      },
+      {
+        "data": "Picture: a bag is behind a chair. A cup is at the side of the chair.",
+        "q": "Where is the bag?",
+        "opts": [
+          "behind the chair",
+          "in front of the chair",
+          "on the chair"
+        ],
+        "correct": 0,
+        "why": "The bag is further away than the chair, so it is behind it."
+      },
+      {
+        "data": "Picture: a bag is behind a chair. A cup is at the side of the chair.",
+        "q": "Where is the cup?",
+        "opts": [
+          "under the chair",
+          "next to the chair",
+          "behind the chair"
+        ],
+        "correct": 1,
+        "why": "At the side of something is next to it."
+      },
+      {
+        "data": "Picture: a bird is in the sky above the house. A dog is in front of the house.",
+        "q": "Where is the bird?",
+        "opts": [
+          "above the house",
+          "under the house",
+          "behind the house"
+        ],
+        "correct": 0,
+        "why": "The bird is higher than the house, so it is above it."
+      },
+      {
+        "data": "Picture: two fish. The spotty fish is behind the red fish.",
+        "q": "Which fish is nearer to you?",
+        "opts": [
+          "the spotty fish",
+          "the red fish",
+          "they are the same"
+        ],
+        "correct": 1,
+        "why": "The one in front is nearer to you, and the red fish is in front of the spotty fish."
+      }
+    ]
+  },
+  "gridroute-lab": {
+    "title": "Grid Route Lab",
+    "lessonId": "ls_e787c3d1fe",
+    "kind": "quiz",
+    "shuffle": true,
+    "timer": 30,
+    "intro": "Follow the moves on the grid and find the square. 8 questions with a timer.",
+    "cheer": "Grid star!",
+    "rounds": [
+      {
+        "data": "Grid: columns A B C D, rows 1 2 3 4. Start at B2.",
+        "q": "Move 1 square forwards. Which square do you reach?",
+        "opts": [
+          "A2",
+          "C2",
+          "B3"
+        ],
+        "correct": 1,
+        "why": "Forwards is one square to the right: B2 goes to C2."
+      },
+      {
+        "data": "Grid: columns A B C D, rows 1 2 3 4. Start at B2.",
+        "q": "Move 1 square backwards. Which square do you reach?",
+        "opts": [
+          "A2",
+          "C2",
+          "B1"
+        ],
+        "correct": 0,
+        "why": "Backwards is one square to the left: B2 goes to A2."
+      },
+      {
+        "data": "Grid: columns A B C D, rows 1 2 3 4. Start at B2.",
+        "q": "Move 2 squares down. Which square do you reach?",
+        "opts": [
+          "B4",
+          "B1",
+          "D2"
+        ],
+        "correct": 0,
+        "why": "Down makes the row number bigger: B2, then B3, then B4."
+      },
+      {
+        "data": "Grid: columns A B C D, rows 1 2 3 4. Start at B2.",
+        "q": "Move 1 square up. Which square do you reach?",
+        "opts": [
+          "B1",
+          "B3",
+          "A2"
+        ],
+        "correct": 0,
+        "why": "Up makes the row number smaller: B2 goes to B1."
+      },
+      {
+        "data": "Grid: columns A B C D, rows 1 2 3 4. Start at C3.",
+        "q": "Move 1 square forwards. Which square do you reach?",
+        "opts": [
+          "D3",
+          "B3",
+          "C4"
+        ],
+        "correct": 0,
+        "why": "Forwards is one square right: C3 goes to D3."
+      },
+      {
+        "data": "Grid: columns A B C D, rows 1 2 3 4. Start at C3.",
+        "q": "Move 1 square down. Which square do you reach?",
+        "opts": [
+          "C4",
+          "C2",
+          "D3"
+        ],
+        "correct": 0,
+        "why": "Down makes the row number bigger: C3 goes to C4."
+      },
+      {
+        "data": "Grid: columns A B C D, rows 1 2 3 4. Start at A1.",
+        "q": "Move 2 squares forwards, then 1 square down. Which square do you reach?",
+        "opts": [
+          "C2",
+          "A3",
+          "C1"
+        ],
+        "correct": 0,
+        "why": "A1 forwards twice is C1, then one down is C2."
+      },
+      {
+        "data": "Grid: columns A B C D, rows 1 2 3 4. Start at D4.",
+        "q": "Move 1 square backwards, then 2 squares up. Which square do you reach?",
+        "opts": [
+          "C2",
+          "C4",
+          "B2"
+        ],
+        "correct": 0,
+        "why": "D4 back one is C4, then up twice is C2."
+      }
+    ]
   }
 };
 
