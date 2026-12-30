@@ -336,7 +336,7 @@ function openLesson(id) {
     var vid = ytId(v);
     if (!vid) return '';
     return (i ? '<p class="video-cap">Explanation video</p>' : '') +
-      '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + vid +
+      '<div class="video-box"><iframe id="ytv-' + i + '" src="https://www.youtube-nocookie.com/embed/' + vid +
       '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1" title="' + esc(l.title) +
       '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
   }).join('');
@@ -370,6 +370,7 @@ function openLesson(id) {
       examBottom +
     '</div>';
   if (l.hasPages) loadLessonPages(l.id);
+  if (vids.length) msWatchVideos(l.id);
   window.scrollTo(0, 0);
 }
 
@@ -825,6 +826,33 @@ document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'hidden') msSessionEnd();
 });
 var MS_VID = {};
+function msVideoSeen(lid) {
+  if (!lid || MS_VID[lid] || !S || !S.code) return;
+  MS_VID[lid] = 1;
+  api('logEvent', { code: S.code, kind: 'video', lessonId: lid }).catch(function () {});
+}
+function msWatchVideos(lid) {
+  var frames = document.querySelectorAll('iframe[id^="ytv-"]');
+  if (!frames.length) return;
+  function attach() {
+    for (var i = 0; i < frames.length; i++) {
+      (function (fr) {
+        try {
+          new YT.Player(fr, { events: { onStateChange: function (e) { if (e && e.data === 1) msVideoSeen(lid); } } });
+        } catch (err) {}
+      })(frames[i]);
+    }
+  }
+  if (window.YT && window.YT.Player) { attach(); return; }
+  var prev = window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady = function () { if (typeof prev === 'function') { try { prev(); } catch (e) {} } attach(); };
+  if (!window.__msYtLoading) {
+    window.__msYtLoading = 1;
+    var sc = document.createElement('script');
+    sc.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(sc);
+  }
+}
 window.addEventListener('message', function (e) {
   if (!/youtube(-nocookie)?\.com$/.test(String(e.origin || '').replace(/^https?:\/\//, ''))) return;
   var d = null;
