@@ -104,11 +104,11 @@ var GAME_DEFS = {
     intro: "Big numbers: place value parts.",
     cheer: "Number star!",
     rounds: [
-      { q: "What is the value of the digit 4 in 494 283?", opts: ["400", "4 000", "400 000"], correct: 2,
+      { q: "What is the value of the digit 4 in 481 953?", opts: ["400", "4 000", "400 000"], correct: 2,
         why: "The 4 is in the hundred thousands place: 400 000." },
       { q: "54 203 = 50 000 + ...", opts: ["4 000 + 200 + 3", "400 + 20 + 3", "40 000 + 200 + 3"], correct: 0,
         why: "54 203 = 50 000 + 4 000 + 200 + 3." },
-      { q: "How many hundreds are in 4 375 069?", opts: ["0", "7", "60"], correct: 0,
+      { q: "What is the hundreds digit of 4 375 069?", opts: ["0", "7", "60"], correct: 0,
         why: "The hundreds digit is 0, so there is no hundreds part." },
       { q: "'Two hundred and fifty thousand, three hundred' is ...", opts: ["250 300", "25 300", "253 000"], correct: 0,
         why: "Two hundred and fifty thousand, three hundred = 250 300." },
