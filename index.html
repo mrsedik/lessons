@@ -337,7 +337,7 @@ function openLesson(id) {
     if (!vid) return '';
     return (i ? '<p class="video-cap">Explanation video</p>' : '') +
       '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + vid +
-      '?rel=0&modestbranding=1&playsinline=1" title="' + esc(l.title) +
+      '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1" title="' + esc(l.title) +
       '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
   }).join('');
   if (!media) media = '<div class="video-fallback">Lesson video coming soon</div>';
