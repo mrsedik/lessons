@@ -110,6 +110,7 @@ function setTab(tab) {
   else if (tab === 'results') renderResultsAdmin();
   else if (tab === 'board') renderBoard();
   else if (tab === 'games') renderGamesAdmin();
+  else if (tab === 'reports') renderReports();
   window.scrollTo(0, 0);
 }
 
@@ -880,4 +881,103 @@ function resizePhoto(file, cb) {
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
+}
+
+/* ---------- التقارير ---------- */
+function rpDate(iso) {
+  if (!iso) return '—';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '—';
+  var days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var h = d.getHours(), m = d.getMinutes();
+  var ap = h < 12 ? 'ص' : 'م';
+  var hh = h % 12; if (hh === 0) hh = 12;
+  return days[d.getDay()] + ' ' + hh + ':' + (m < 10 ? '0' + m : m) + ' ' + ap;
+}
+function rpDur(sec) {
+  sec = Number(sec) || 0;
+  if (sec < 60) return sec + ' ث';
+  var m = Math.round(sec / 60);
+  if (m < 60) return m + ' د';
+  return Math.floor(m / 60) + ' س ' + (m % 60) + ' د';
+}
+function renderReports() {
+  if (A.reportFor) { renderStudentReport(A.reportFor); return; }
+  el('view').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  adminCall('reportsData', {}).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أجيب التقارير'); return; }
+    A.reports = r.students || [];
+    var list = A.reports.filter(function (s) { return !A.year || s.year === A.year; });
+    list.sort(function (a, b) {
+      var x = a.lastActivity || '', y = b.lastActivity || '';
+      if (x === y) return String(a.name).localeCompare(String(b.name), 'ar');
+      return x < y ? 1 : -1;
+    });
+    var html = yearBar();
+    html += '<div class="card"><p class="card-title">تقارير الطلبة</p>' +
+      '<p class="card-sub">اضغط على أي طالب تشوف كل محاولاته وجلساته. آخر دخول ومدة الاستخدام بتتسجل من دلوقتي.</p></div>';
+    if (!list.length) html += '<div class="empty">مفيش طلبة في الصف ده.</div>';
+    list.forEach(function (s) {
+      var bits = [];
+      bits.push('<span class="badge ' + (s.lastActivity ? 'green' : 'gray') + '">آخر نشاط: ' + rpDate(s.lastActivity) + '</span>');
+      bits.push('<span class="badge gray">مدة: ' + rpDur(s.totalSeconds) + '</span>');
+      bits.push('<span class="badge gray">فيديو: ' + (s.videoCount || 0) + '</span>');
+      bits.push('<span class="badge gray">امتحانات: ' + (s.examCount || 0) + (s.examAvg === null ? '' : ' · ' + s.examAvg + '%') + '</span>');
+      bits.push('<span class="badge gray">ألعاب: ' + (s.gameCount || 0) + (s.gameAvg === null ? '' : ' · ' + s.gameAvg + '%') + '</span>');
+      html += '<div class="card" style="cursor:pointer" onclick="A.reportFor=\'' + esc(s.id) + '\';renderReports()">' +
+        '<p class="card-title">' + esc(s.name) + (s.active ? '' : ' <span class="badge gray">موقوف</span>') + '</p>' +
+        '<p class="card-sub">' + esc(s.year || 'بدون صف') + ' · ' + esc(s.code) + ' · آخر دخول: ' + rpDate(s.lastLoginAt) + '</p>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + bits.join('') + '</div>' +
+        '</div>';
+    });
+    el('view').innerHTML = html;
+  }).catch(function (e) { toast((e && e.message) || 'مشكلة في الاتصال'); });
+}
+function renderStudentReport(id) {
+  var s = null;
+  (A.reports || []).forEach(function (x) { if (x.id === id) s = x; });
+  if (!s) { A.reportFor = ''; renderReports(); return; }
+  var html = '<button class="btn btn-ghost btn-sm" style="margin-bottom:12px" onclick="A.reportFor=\'\';renderReports()">‹ كل الطلبة</button>';
+  html += '<div class="card"><p class="card-title">' + esc(s.name) + '</p>' +
+    '<p class="card-sub">' + esc(s.year || '') + ' · ' + esc(s.code) + '</p>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' +
+      '<span class="badge green">آخر دخول: ' + rpDate(s.lastLoginAt) + '</span>' +
+      '<span class="badge gray">إجمالي المدة: ' + rpDur(s.totalSeconds) + '</span>' +
+      '<span class="badge gray">فيديو: ' + (s.videoCount || 0) + '</span>' +
+      '<span class="badge gray">امتحانات: ' + (s.examCount || 0) + '</span>' +
+      '<span class="badge gray">ألعاب: ' + (s.gameCount || 0) + '</span>' +
+    '</div></div>';
+  html += '<div class="card"><p class="card-title">الامتحانات (' + (s.exams || []).length + ')</p>';
+  if (!(s.exams || []).length) html += '<div class="empty">مفيش محاولات.</div>';
+  (s.exams || []).forEach(function (x) {
+    html += '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f7">' +
+      '<span style="font-size:14px">' + esc(x.title) + '<br><span style="color:#64748b;font-size:12px">' + rpDate(x.at) + '</span></span>' +
+      '<span style="font-weight:700;color:' + (x.percent >= 50 ? '#0f766e' : '#b91c1c') + '">' + x.score + '/' + x.max + '</span></div>';
+  });
+  html += '</div>';
+  html += '<div class="card"><p class="card-title">الألعاب (' + (s.games || []).length + ')</p>';
+  if (!(s.games || []).length) html += '<div class="empty">مفيش محاولات.</div>';
+  (s.games || []).forEach(function (x) {
+    html += '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f7">' +
+      '<span style="font-size:14px">' + esc(x.title) + '<br><span style="color:#64748b;font-size:12px">' + rpDate(x.at) + '</span></span>' +
+      '<span style="font-weight:700;color:' + (x.percent >= 50 ? '#0f766e' : '#b91c1c') + '">' + x.score + '/' + x.max + '</span></div>';
+  });
+  html += '</div>';
+  html += '<div class="card"><p class="card-title">الفيديوهات (' + (s.videos || []).length + ')</p>';
+  if (!(s.videos || []).length) html += '<div class="empty">مفيش مشاهدات مسجلة.</div>';
+  (s.videos || []).forEach(function (x) {
+    html += '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f7">' +
+      '<span style="font-size:14px">' + esc(x.title || 'درس') + '</span>' +
+      '<span style="color:#64748b;font-size:12px">' + rpDate(x.at) + '</span></div>';
+  });
+  html += '</div>';
+  html += '<div class="card"><p class="card-title">الجلسات (' + (s.sessions || []).length + ')</p>';
+  if (!(s.sessions || []).length) html += '<div class="empty">مفيش جلسات مسجلة.</div>';
+  (s.sessions || []).slice(0, 40).forEach(function (x) {
+    html += '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f7">' +
+      '<span style="font-size:14px">' + rpDate(x.at) + '</span>' +
+      '<span style="color:#334155;font-size:13px">' + rpDur(x.seconds) + '</span></div>';
+  });
+  html += '</div>';
+  el('view').innerHTML = html;
 }

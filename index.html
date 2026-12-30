@@ -259,6 +259,7 @@ function logout() {
 
 /* ================== student app ================== */
 function openStudentApp() {
+  setTimeout(msSessionStart, 900);
   el('screen-login').classList.add('hidden');
   el('screen-parent').classList.add('hidden');
   el('screen-app').classList.remove('hidden');
@@ -797,6 +798,43 @@ watchCodeField('pr-code', 'pr-submit', 'code-fallback-pr');
     }
   }).catch(function (e) { el('view').innerHTML = '<div class="empty">Preview: ' + esc(e.message) + '</div>'; });
 })();
+</script>
+<script>
+/* ---------- session + video tracking (تقارير المدرس) ---------- */
+var MS_SESSION = { id: null, timer: null };
+function msSessionStart() {
+  if (!S || !S.code) return;
+  api('touchSession', { code: S.code }).then(function (r) {
+    if (r && r.ok) MS_SESSION.id = r.sessionId;
+  }).catch(function () {});
+  if (MS_SESSION.timer) clearInterval(MS_SESSION.timer);
+  MS_SESSION.timer = setInterval(msSessionBeat, 60000);
+}
+function msSessionBeat() {
+  if (!S || !S.code) return;
+  api('touchSession', { code: S.code, sessionId: MS_SESSION.id || '' }).then(function (r) {
+    if (r && r.ok && !MS_SESSION.id) MS_SESSION.id = r.sessionId;
+  }).catch(function () {});
+}
+function msSessionEnd() {
+  if (!S || !S.code) return;
+  try { api('touchSession', { code: S.code, sessionId: MS_SESSION.id || '', end: true }); } catch (e) {}
+}
+window.addEventListener('pagehide', msSessionEnd);
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') msSessionEnd();
+});
+var MS_VID = {};
+window.addEventListener('message', function (e) {
+  if (!/youtube(-nocookie)?\.com$/.test(String(e.origin || '').replace(/^https?:\/\//, ''))) return;
+  var d = null;
+  try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+  if (!d || d.event !== 'onStateChange' || d.info !== 1) return;
+  var lid = (S && S.lesson) ? S.lesson.id : '';
+  if (!lid || MS_VID[lid] || !S.code) return;
+  MS_VID[lid] = 1;
+  api('logEvent', { code: S.code, kind: 'video', lessonId: lid }).catch(function () {});
+});
 </script>
 </body>
 </html>
