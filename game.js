@@ -301,6 +301,35 @@ var GAME_DEFS = {
       { q: "If we change the rule, does the data change?", opts: ["Yes, all of it", "No, only the place changes", "We add new numbers"], correct: 1,
         why: "The data stays the same. Only the place of each number changes." }
     ]
+  },
+  "tally-lab": {
+    title: "Tally Lab",
+    lessonId: "ls_2805415e67",
+    kind: 'quiz',
+    intro: "Tallies, block graphs and collecting data.",
+    cheer: "Data collector!",
+    rounds: [
+      { q: "In a tally, a group of 5 answers is drawn as ...", opts: ["a circle", "four lines with one line across", "five dots"], correct: 1,
+        why: "Four lines with one line across show 5." },
+      { q: "Tally: apple 4, orange 6, grapes 3. Which fruit is the most?", opts: ["grapes", "apple", "orange"], correct: 2,
+        why: "Orange has 6, more than any other fruit." },
+      { q: "Same tally: how many children answered altogether?", opts: ["12", "13", "14"], correct: 1,
+        why: "4 + 6 + 3 = 13." },
+      { q: "Skips in one minute: Annay 8, Zara 5, Viti 9, David 6, Maris 7. Who did the most skips?", opts: ["Annay", "Maris", "Viti"], correct: 2,
+        why: "Viti's bar is the tallest: 9 skips." },
+      { q: "Same block graph: who did the least skips?", opts: ["Zara", "David", "Maris"], correct: 0,
+        why: "Zara's bar is the shortest: 5 skips." },
+      { q: "Same block graph: how many skips altogether?", opts: ["34", "35", "36"], correct: 1,
+        why: "8 + 5 + 9 + 6 + 7 = 35." },
+      { q: "A block graph bar reaches 6. What number does it show?", opts: ["5", "6", "7"], correct: 1,
+        why: "The top of the bar lines up with 6." },
+      { q: "Second round: Annay 9, Zara 8, Viti 5, David 8, Maris 7. Who did the same number of skips?", opts: ["Zara and David", "Annay and Viti", "Maris and Zara"], correct: 0,
+        why: "Zara and David both did 8 skips." },
+      { q: "Votes: mango 5, apple 7, banana 4. How many children voted altogether?", opts: ["16", "15", "17"], correct: 0,
+        why: "5 + 7 + 4 = 16." },
+      { q: "When we collect data, we ask everyone ...", opts: ["different questions", "no question", "the same question"], correct: 2,
+        why: "We ask the same question so all the answers are about the same thing." }
+    ]
   }
 };
 
