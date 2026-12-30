@@ -8,6 +8,303 @@
 /* ---------- game definitions (one per lesson) ---------- */
 
 var GAME_DEFS = {
+  "u9factor-lab": {
+    "title": "Factor Lab",
+    "lessonId": "ls_ba912fcf26",
+    "kind": "quiz",
+    "shuffle": true,
+    "timer": 30,
+    "intro": "Find the factor pair, the missing factor or the multiple. 8 questions with a timer.",
+    "cheer": "Factor star!",
+    "rounds": [
+      {
+        "data": "35 → 5 and ?",
+        "q": "What is the other factor of 35?",
+        "opts": [
+          "7",
+          "6",
+          "9"
+        ],
+        "correct": 0,
+        "why": "5 × 7 = 35, so the other factor is 7."
+      },
+      {
+        "data": "30 is the multiple. One factor is 6.",
+        "q": "30 is the multiple and one factor is 6. What is the other factor?",
+        "opts": [
+          "4",
+          "5",
+          "6"
+        ],
+        "correct": 1,
+        "why": "30 ÷ 6 = 5, so the other factor is 5."
+      },
+      {
+        "data": "24 is the multiple. One factor is 8.",
+        "q": "24 is the multiple and one factor is 8. What is the other factor?",
+        "opts": [
+          "3",
+          "4",
+          "2"
+        ],
+        "correct": 0,
+        "why": "8 × 3 = 24, so the other factor is 3."
+      },
+      {
+        "data": "18 → 3 and ?",
+        "q": "What is the other factor of 18?",
+        "opts": [
+          "5",
+          "6",
+          "8"
+        ],
+        "correct": 1,
+        "why": "3 × 6 = 18, so the other factor is 6."
+      },
+      {
+        "data": "28 → 4 and ?",
+        "q": "What is the other factor of 28?",
+        "opts": [
+          "6",
+          "7",
+          "8"
+        ],
+        "correct": 1,
+        "why": "4 × 7 = 28, so the other factor is 7."
+      },
+      {
+        "data": "42 and the number 4",
+        "q": "Is 42 a multiple of 4?",
+        "opts": [
+          "Yes",
+          "No",
+          "Only when you round"
+        ],
+        "correct": 1,
+        "why": "42 ÷ 4 = 10 remainder 2, so 42 is not a multiple of 4."
+      },
+      {
+        "data": "56 and the number 8",
+        "q": "Is 56 a multiple of 8?",
+        "opts": [
+          "No",
+          "Yes",
+          "Only with a remainder"
+        ],
+        "correct": 1,
+        "why": "56 ÷ 8 = 7 with no remainder, so yes."
+      },
+      {
+        "data": "90 → 10 and ?",
+        "q": "What is the other factor of 90?",
+        "opts": [
+          "8",
+          "9",
+          "10"
+        ],
+        "correct": 1,
+        "why": "10 × 9 = 90, so the other factor is 9."
+      }
+    ]
+  },
+  "u9evenodd-lab": {
+    "title": "Even Odd Lab",
+    "lessonId": "ls_2b1ac92e14",
+    "kind": "quiz",
+    "shuffle": true,
+    "timer": 30,
+    "intro": "Decide if the answer is even or odd, then check yourself. 8 questions with a timer.",
+    "cheer": "Even odd star!",
+    "rounds": [
+      {
+        "data": "10 − 4",
+        "q": "Work out 10 − 4. Is the answer even or odd?",
+        "opts": [
+          "even",
+          "odd",
+          "both"
+        ],
+        "correct": 0,
+        "why": "10 − 4 = 6, and 6 is even."
+      },
+      {
+        "data": "10 − 3",
+        "q": "Work out 10 − 3. Is the answer even or odd?",
+        "opts": [
+          "even",
+          "odd",
+          "cannot tell"
+        ],
+        "correct": 1,
+        "why": "10 − 3 = 7, and 7 is odd."
+      },
+      {
+        "data": "6 + 3",
+        "q": "Work out 6 + 3. Is the answer even or odd?",
+        "opts": [
+          "odd",
+          "even",
+          "both"
+        ],
+        "correct": 0,
+        "why": "6 + 3 = 9, and 9 is odd."
+      },
+      {
+        "data": "even + even",
+        "q": "An even number plus an even number: what kind of answer?",
+        "opts": [
+          "odd",
+          "even",
+          "it depends"
+        ],
+        "correct": 1,
+        "why": "Two even numbers add to an even number: 4 + 6 = 10."
+      },
+      {
+        "data": "odd + odd",
+        "q": "An odd number plus an odd number: what kind of answer?",
+        "opts": [
+          "even",
+          "odd",
+          "it depends"
+        ],
+        "correct": 0,
+        "why": "Two odd numbers add to an even number: 3 + 5 = 8."
+      },
+      {
+        "data": "63 − 24",
+        "q": "Work out 63 − 24. Is the answer even or odd?",
+        "opts": [
+          "even",
+          "odd",
+          "cannot tell"
+        ],
+        "correct": 1,
+        "why": "63 − 24 = 39, and 39 is odd."
+      },
+      {
+        "data": "144 − 78",
+        "q": "Work out 144 − 78. Is the answer even or odd?",
+        "opts": [
+          "odd",
+          "even",
+          "cannot tell"
+        ],
+        "correct": 1,
+        "why": "144 − 78 = 66, and 66 is even."
+      },
+      {
+        "data": "268 − 135",
+        "q": "Work out 268 − 135. Is the answer even or odd?",
+        "opts": [
+          "even",
+          "odd",
+          "both"
+        ],
+        "correct": 1,
+        "why": "268 − 135 = 133, and 133 is odd."
+      }
+    ]
+  },
+  "u9seq-lab": {
+    "title": "Sequence Lab",
+    "lessonId": "ls_48d37f6684",
+    "kind": "quiz",
+    "shuffle": true,
+    "timer": 30,
+    "intro": "Read the sequence, find the rule, then give the next term. 8 questions with a timer.",
+    "cheer": "Sequence star!",
+    "rounds": [
+      {
+        "data": "22, 17, 12, 7, …",
+        "q": "What is the term-to-term rule?",
+        "opts": [
+          "subtract 5",
+          "add 5",
+          "divide by 2"
+        ],
+        "correct": 0,
+        "why": "22 − 5 = 17 and 17 − 5 = 12, so the rule is subtract 5."
+      },
+      {
+        "data": "22, 17, 12, 7, …",
+        "q": "Rule: subtract 5. What is the next term?",
+        "opts": [
+          "2",
+          "3",
+          "5"
+        ],
+        "correct": 0,
+        "why": "7 − 5 = 2."
+      },
+      {
+        "data": "3, 6, 12, 24, …",
+        "q": "Rule: multiply by 2. What is the next term?",
+        "opts": [
+          "36",
+          "48",
+          "96"
+        ],
+        "correct": 1,
+        "why": "The rule is multiply by 2, so 24 × 2 = 48."
+      },
+      {
+        "data": "25, 30, 35, 40, …",
+        "q": "Rule: add 5. What is the next term?",
+        "opts": [
+          "45",
+          "44",
+          "50"
+        ],
+        "correct": 0,
+        "why": "The rule is add 5, so 40 + 5 = 45."
+      },
+      {
+        "data": "160, 80, 40, …",
+        "q": "Rule: divide by 2. What is the next term?",
+        "opts": [
+          "20",
+          "30",
+          "10"
+        ],
+        "correct": 0,
+        "why": "The rule is divide by 2, so 40 ÷ 2 = 20."
+      },
+      {
+        "data": "−16, −12, −8, −4, …",
+        "q": "What is the term-to-term rule?",
+        "opts": [
+          "add 4",
+          "subtract 4",
+          "multiply by 2"
+        ],
+        "correct": 0,
+        "why": "Each term goes up by 4."
+      },
+      {
+        "data": "11, 31, 51, 71, …",
+        "q": "Rule: add 20. What is the next term?",
+        "opts": [
+          "91",
+          "81",
+          "101"
+        ],
+        "correct": 0,
+        "why": "The rule is add 20, so 71 + 20 = 91."
+      },
+      {
+        "data": "95, 90, 85, 80, …",
+        "q": "Will this sequence reach 0?",
+        "opts": [
+          "Yes",
+          "No",
+          "Only if it stops at 5"
+        ],
+        "correct": 0,
+        "why": "Subtract 5 each time: 95, 90, … 5, 0. It lands on 0."
+      }
+    ]
+  },
   'borrowing-lab': {
     title: 'Borrowing Lab',
     lessonId: 'ls_577e334f63',
