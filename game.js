@@ -330,6 +330,131 @@ var GAME_DEFS = {
       { q: "When we collect data, we ask everyone ...", opts: ["different questions", "no question", "the same question"], correct: 2,
         why: "We ask the same question so all the answers are about the same thing." }
     ]
+  },
+  "shape-lab": {
+    title: "Shape Lab",
+    lessonId: "ls_00528fabd8",
+    kind: 'quiz',
+    intro: "2D and 3D shapes, sides, corners, faces and edges.",
+    cheer: "Shape expert!",
+    rounds: [
+      { q: "A shape with 3 straight sides and 3 corners is a ...", opts: ["square", "triangle", "pentagon"], correct: 1,
+        why: "Three sides and three corners make a triangle." },
+      { q: "How many corners does a rectangle have?", opts: ["4", "3", "5"], correct: 0,
+        why: "A rectangle has 4 straight sides and 4 corners." },
+      { q: "A shape with 6 straight sides is a ...", opts: ["pentagon", "hexagon", "square"], correct: 1,
+        why: "Six sides and six corners make a hexagon." },
+      { q: "How many straight sides does a circle have?", opts: ["1", "4", "0"], correct: 2,
+        why: "A circle has 1 curved side and no straight sides." },
+      { q: "How many faces does a cube have?", opts: ["6", "8", "12"], correct: 0,
+        why: "A cube has 6 faces, 12 edges and 8 corners." },
+      { q: "How many faces does a cylinder have?", opts: ["1", "2", "6"], correct: 1,
+        why: "A cylinder has 2 faces and 1 curved surface." },
+      { q: "The line where two faces of a solid meet is called ...", opts: ["a corner", "an edge", "a side"], correct: 1,
+        why: "An edge is where two faces meet." },
+      { q: "A ball is a sphere. Is a sphere flat or solid?", opts: ["flat", "solid", "both"], correct: 1,
+        why: "A sphere is solid (3D). A circle is flat (2D)." }
+    ]
+  },
+  "pattern-lab": {
+    title: "Pattern Lab",
+    lessonId: "ls_0d9410621e",
+    kind: 'quiz',
+    intro: "Repeating patterns with 2D and 3D shapes.",
+    cheer: "Pattern spotter!",
+    rounds: [
+      { q: "Pattern: circle, square, circle, square, ... what comes next?", opts: ["a square", "a circle", "a triangle"], correct: 1,
+        why: "The rule is circle then square, so after square comes circle." },
+      { q: "How do we find the rule of a pattern?", opts: ["count the shapes only", "read it out loud and see what repeats", "measure it"], correct: 1,
+        why: "Say it out loud and listen for what comes back." },
+      { q: "Pattern: square, triangle, triangle, square, triangle, triangle, ... what comes after square?", opts: ["a square", "a triangle", "a circle"], correct: 1,
+        why: "After each square come two triangles." },
+      { q: "Pattern with solids: cylinder, cube, cylinder, cube, ... what comes after cube?", opts: ["a cube", "a cylinder", "a cone"], correct: 1,
+        why: "Two shapes repeat, so after cube comes cylinder." },
+      { q: "Pattern: cube, cone, pyramid, cube, cone, pyramid, ... what comes after pyramid?", opts: ["a cube", "a cone", "a sphere"], correct: 0,
+        why: "Three shapes repeat, so after pyramid comes cube again." },
+      { q: "What does repeat mean?", opts: ["to stop", "to happen again", "to change"], correct: 1,
+        why: "To repeat is to happen again and again." },
+      { q: "Why can a pattern carry on for ever?", opts: ["because of the rule that repeats", "because of the colours", "because of the size"], correct: 0,
+        why: "The rule tells you what comes next every time." },
+      { q: "Pattern: 1, 2, 1, 2, 1, ... what comes next?", opts: ["1", "3", "2"], correct: 2,
+        why: "The rule is 1 then 2, so after 1 comes 2." }
+    ]
+  },
+  "direction-lab": {
+    title: "Direction Lab",
+    lessonId: "ls_abdc8e842d",
+    kind: 'quiz',
+    intro: "Up, down, left, right and position words.",
+    cheer: "Right this way!",
+    rounds: [
+      { q: "An arrow pointing up means ...", opts: ["down", "up", "left"], correct: 1,
+        why: "The point of the arrow shows the way: up." },
+      { q: "Up and down go ...", opts: ["across", "tall", "round"], correct: 1,
+        why: "Up and down go tall; left and right go across." },
+      { q: "Left and right go ...", opts: ["across", "tall", "up"], correct: 0,
+        why: "Left and right go across." },
+      { q: "The starfish is under the bridge. So the bridge is ... the starfish.", opts: ["under", "above", "behind"], correct: 1,
+        why: "If the starfish is under, the bridge is above it." },
+      { q: "The red fish is in front of the spotty fish. So the spotty fish is ... the red fish.", opts: ["behind", "above", "in front of"], correct: 0,
+        why: "In front of and behind are opposites." },
+      { q: "A ball rolls down. Which way does it go?", opts: ["up", "down", "left"], correct: 1,
+        why: "A ball rolls down." },
+      { q: "Two things side by side are ...", opts: ["next to each other", "above each other", "under each other"], correct: 0,
+        why: "Side by side means next to." },
+      { q: "Which word means higher up than something?", opts: ["under", "above", "behind"], correct: 1,
+        why: "Above means higher up than something." }
+    ]
+  },
+  "tenframe-lab": {
+    title: "Ten Frame Lab",
+    lessonId: "ls_849a47ac3d",
+    kind: 'quiz',
+    intro: "Ten frames, tens and ones, estimate then count.",
+    cheer: "Ten out of ten!",
+    rounds: [
+      { q: "A full ten frame and 4 more counters make ...", opts: ["4", "14", "40"], correct: 1,
+        why: "10 and 4 more make 14." },
+      { q: "14 is one ten and how many ones?", opts: ["4 ones", "1 one", "10 ones"], correct: 0,
+        why: "14 = 1 ten and 4 ones." },
+      { q: "How many boxes are in a full ten frame?", opts: ["5", "10", "20"], correct: 1,
+        why: "A ten frame has 10 boxes." },
+      { q: "17 is one ten and ...", opts: ["1 one", "7 ones", "17 ones"], correct: 1,
+        why: "17 = 1 ten and 7 ones." },
+      { q: "After filling one ten frame, we count on: 10, 11, 12, ... what comes next?", opts: ["14", "13", "20"], correct: 1,
+        why: "Counting on from 10 gives 11, 12, 13." },
+      { q: "What do we do first when there are a lot of things to count?", opts: ["guess", "make ten first then count on", "count one by one to the end"], correct: 1,
+        why: "Make ten first, then count on." },
+      { q: "We have 10 counters and 9 more. How many altogether?", opts: ["19", "9", "90"], correct: 0,
+        why: "10 and 9 more make 19." },
+      { q: "In the number 15, what does the 5 mean?", opts: ["5 tens", "5 ones", "half"], correct: 1,
+        why: "15 is 1 ten and 5 ones." }
+    ]
+  },
+  "breakup-lab": {
+    title: "Break Up Lab",
+    lessonId: "ls_7a82ce8ea1",
+    kind: 'quiz',
+    intro: "Whole and parts: break numbers into 10 and some ones.",
+    cheer: "Number splitter!",
+    rounds: [
+      { q: "16 = 10 + ...", opts: ["6", "10", "16"], correct: 0,
+        why: "16 is 10 and 6." },
+      { q: "When we break a number up, the ten goes ...", opts: ["first", "last", "in the middle"], correct: 0,
+        why: "Always put the ten first." },
+      { q: "13 = ...", opts: ["10 + 3", "1 + 3", "3 + 10 + 10"], correct: 0,
+        why: "13 is 1 ten and 3 ones." },
+      { q: "10 and 5 together make ...", opts: ["5", "15", "105"], correct: 1,
+        why: "10 + 5 = 15." },
+      { q: "19 is 10 and ...", opts: ["9", "8", "1"], correct: 0,
+        why: "19 = 10 + 9." },
+      { q: "The whole is 18 and one part is 10. What is the other part?", opts: ["8", "18", "28"], correct: 0,
+        why: "10 + 8 = 18." },
+      { q: "In 18 = 10 + 8, what is 18 called?", opts: ["a part", "the whole", "the ten"], correct: 1,
+        why: "The big number is the whole." },
+      { q: "The whole is 15 and one part is 10. What is the other part?", opts: ["5", "10", "25"], correct: 0,
+        why: "10 + 5 = 15." }
+    ]
   }
 };
 
