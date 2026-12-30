@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 
@@ -259,8 +259,12 @@ function logout() {
 
 /* ================== student app ================== */
 function openStudentApp() {
-  el('screen-login').classList.add('hidden');
-  el('screen-parent').classList.add('hidden');
+  function hideLoginScreens() {
+    var a = el('screen-login'), b = el('screen-parent');
+    if (a) a.classList.add('hidden');
+    if (b) b.classList.add('hidden');
+  }
+  hideLoginScreens();
   el('screen-app').classList.remove('hidden');
   el('st-title').textContent = 'Hello ' + S.name;
   el('st-avatar').textContent = (S.name || 'S').trim().charAt(0);
@@ -777,9 +781,13 @@ watchCodeField('pr-code', 'pr-submit', 'code-fallback-pr');
     if (want === 'test') {
       if (l.examId) startExam(l.examId);
       else el('view').innerHTML = '<div class="empty">This lesson has no test yet.</div>';
+      hideLoginScreens();
+      setTimeout(hideLoginScreens, 1200);
       return;
     }
     openLesson(l.id);
+    hideLoginScreens();
+    setTimeout(hideLoginScreens, 800);
     if (want === 'game') {
       setTimeout(function () {
         var key = (typeof gameForLesson === 'function') ? gameForLesson(l.id) : null;
