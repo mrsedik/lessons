@@ -111,7 +111,7 @@ input,select,textarea{font-family:inherit;font-size:16px}
   display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
 .logout{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;
   padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
-.main{padding:18px 0 96px}
+.main{padding:18px 16px 96px}
 
 .bottom-nav{
   position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--border);
@@ -163,7 +163,8 @@ input,select,textarea{font-family:inherit;font-size:16px}
 /* ---------- exam ---------- */
 .exam-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;
   color:var(--muted);font-weight:700;margin-bottom:8px}
-.exam-bar span:first-child{max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exam-bar span:first-child{min-width:0;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exam-bar span:last-child{flex:none;white-space:nowrap}
 .progress{height:8px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-bottom:18px}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-2));
   border-radius:20px;transition:width .25s}
@@ -405,3 +406,19 @@ details.help li b{color:var(--primary-dark)}
 .gm-data{background:#eef7f4;border:1px solid #cfe7de;border-radius:12px;padding:10px 14px;margin:10px 0 4px;font-weight:700;color:#14504a;line-height:1.5}
 .gm-timerline{margin:6px 0 0;font-size:14px;color:#8a5a00}
 .gm-timerline b{font-size:16px}
+
+/* ---------- phone ---------- */
+@media (max-width: 430px){
+  .q-text{font-size:17.5px;line-height:1.75}
+  .option{padding:14px 13px}
+  .option span{font-size:15.5px}
+  .gm-opt{padding:16px 12px;font-size:17px}
+  .gm-card{padding:16px 14px}
+  .gm-data{font-size:14.5px}
+  .btn{min-height:48px}
+  .stat{padding:12px 8px}
+  .stat b{font-size:19px}
+  .stat span{font-size:11px}
+  .lesson-actions .btn{padding:9px 12px}
+  .bottom-nav button{padding:8px 0}
+}
