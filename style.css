@@ -400,3 +400,8 @@ details.help li b{color:var(--primary-dark)}
 .board-att ul{margin:6px 0 0;padding-left:16px}
 .board-actions{display:flex;gap:8px;justify-content:flex-end}
 .board-actions .btn{padding:6px 8px;font-size:11px;white-space:nowrap}
+
+/* data panel + timer for quiz games */
+.gm-data{background:#eef7f4;border:1px solid #cfe7de;border-radius:12px;padding:10px 14px;margin:10px 0 4px;font-weight:700;color:#14504a;line-height:1.5}
+.gm-timerline{margin:6px 0 0;font-size:14px;color:#8a5a00}
+.gm-timerline b{font-size:16px}

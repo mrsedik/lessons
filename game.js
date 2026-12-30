@@ -248,29 +248,27 @@ var GAME_DEFS = {
     title: "Data Lab",
     lessonId: "ls_82ee8f6d4d",
     kind: 'quiz',
-    intro: "Tables, pictograms and block graphs.",
-    cheer: "Data star!",
+    intro: "Read the data, then answer. 8 questions with a timer.",
+    cheer: "Data champion!",
+    shuffle: true,
+    timer: 30,
     rounds: [
-      { q: "The numbers we collect and write down are called ...", opts: ["a table", "data", "a picture"], correct: 1,
-        why: "The numbers we collect are called data." },
-      { q: "In a pictogram, one picture stands for ...", opts: ["one thing", "ten things", "five things"], correct: 0,
-        why: "Every picture stands for 1 thing." },
-      { q: "Ice creams: chocolate 4, strawberry 2, coconut 1, mango 3. Which is the most?", opts: ["coconut", "mango", "chocolate"], correct: 2,
-        why: "Chocolate has 4, more than any other flavour." },
-      { q: "Same numbers. Which is the least?", opts: ["coconut", "strawberry", "mango"], correct: 0,
-        why: "Coconut has 1, the smallest number." },
-      { q: "Same numbers. How many altogether?", opts: ["10", "9", "12"], correct: 0,
-        why: "4 + 2 + 1 + 3 = 10 ice creams altogether." },
-      { q: "Worms 5, spiders 2, ants 7, beetles 3. Which did they see the most?", opts: ["ants", "worms", "beetles"], correct: 0,
-        why: "Ants have 7 pictures, the most of all." },
-      { q: "Same numbers. How many altogether?", opts: ["12", "17", "15"], correct: 1,
-        why: "5 + 2 + 7 + 3 = 17 altogether." },
-      { q: "In a block graph, what do we write up the side?", opts: ["the names", "the numbers", "the colours"], correct: 1,
-        why: "Write the names along the bottom and the numbers up the side." },
-      { q: "The tallest bar in a block graph shows ...", opts: ["the least", "the most", "nothing"], correct: 1,
-        why: "The tallest bar is the group with the most." },
-      { q: "A table, a pictogram and a block graph all show the same ...", opts: ["data", "colours", "names"], correct: 0,
-        why: "All three show the same data in different ways." }
+      { data: "Ice creams sold: chocolate 4, strawberry 2, coconut 1, mango 3", q: "How many ice creams altogether?", opts: ["10", "9", "11"], correct: 0,
+        why: "Read the numbers in the data, then add or pick the row." },
+      { data: "Ice creams sold: chocolate 4, strawberry 2, coconut 1, mango 3", q: "How many chocolate ice creams?", opts: ["2", "4", "3"], correct: 1,
+        why: "Read the numbers in the data, then add or pick the row." },
+      { data: "Ice creams sold: chocolate 4, strawberry 2, coconut 1, mango 3", q: "How many mango ice creams?", opts: ["4", "1", "3"], correct: 2,
+        why: "Read the numbers in the data, then add or pick the row." },
+      { data: "Bugs found: worms 5, spiders 2, ants 7, beetles 3", q: "How many ants?", opts: ["7", "5", "2"], correct: 0,
+        why: "Read the numbers in the data, then add or pick the row." },
+      { data: "Bugs found: worms 5, spiders 2, ants 7, beetles 3", q: "How many bugs altogether?", opts: ["15", "17", "16"], correct: 1,
+        why: "Read the numbers in the data, then add or pick the row." },
+      { data: "Fruit in a shop: apples 3, bananas 5, pears 2", q: "How many fruits altogether?", opts: ["9", "11", "10"], correct: 2,
+        why: "Read the numbers in the data, then add or pick the row." },
+      { data: "Books read: Sara 6, Omar 4, Lina 2, Yusuf 5", q: "How many books altogether?", opts: ["17", "16", "18"], correct: 0,
+        why: "Read the numbers in the data, then add or pick the row." },
+      { data: "Balloons at the fair: red 4, blue 6, yellow 3, green 2", q: "How many balloons altogether?", opts: ["14", "15", "16"], correct: 1,
+        why: "Read the numbers in the data, then add or pick the row." }
     ]
   },
   "sort-lab": {
@@ -735,6 +733,10 @@ var GAME_DEFS = {
 
 /* ---------- helpers ---------- */
 
+function gameEsc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function gameForLesson(lessonId) {
   for (var k in GAME_DEFS) {
     if (GAME_DEFS[k].lessonId === lessonId) return k;
@@ -828,6 +830,18 @@ function startGame(key) {
     answers: []
   };
   G.startedAt = Date.now();
+  G.deadline = null;
+  G.timerId = null;
+  if (def.shuffle) {
+    G.order = def.rounds.map(function (r) {
+      var ix = (r.opts || []).map(function (_, j) { return j; });
+      for (var k = ix.length - 1; k > 0; k--) {
+        var m = Math.floor(Math.random() * (k + 1));
+        var t = ix[k]; ix[k] = ix[m]; ix[m] = t;
+      }
+      return ix;
+    });
+  }
   G.answers = def.rounds.map(function () { return { borrow: -1, ones: -1, tens: -1, pick: -1 }; });
   G.steps = gameSteps(def.rounds[0]);
   G.total = def.rounds.reduce(function (n, r) { return n + gameSteps(r).length; }, 0);
@@ -838,6 +852,7 @@ function startGame(key) {
 
 function exitGame() {
   var lessonId = G ? G.lessonId : null;
+  gameStopTimer();
   G = null;
   go('lessons');
   if (lessonId) openLesson(lessonId);
@@ -915,7 +930,11 @@ function renderGame() {
         '<button class="gm-opt" onclick="gameAnswer(0)">No, we can take away</button>' +
       '</div>';
   } else if (step.type === 'choice') {
-    body = '<div class="gm-choices">' + step.opts.map(function (o, i) {
+    var shownOpts = step.opts;
+    if (G.order && G.order[G.ri]) {
+      shownOpts = G.order[G.ri].map(function (oi) { return step.opts[oi]; });
+    }
+    body = '<div class="gm-choices">' + shownOpts.map(function (o, i) {
       return '<button class="gm-opt" onclick="gameAnswer(' + i + ')">' + o + '</button>';
     }).join('') + '</div>';
   } else {
@@ -941,12 +960,41 @@ function renderGame() {
       '</div>' +
       '<div class="gm-progress"><i style="width:' + roundPct + '%"></i></div>' +
       '<p class="gm-scoreline">Score: <b>' + G.score + '</b> / ' + G.total + '</p>' +
+      (quiz && r.data ? '<div class="gm-data">' + gameEsc(r.data) + '</div>' : '') +
+      (quiz && G.def.timer && !G.feedback ? '<p class="gm-timerline">Time left: <b id="gm-timer">' + G.def.timer + '</b>s</p>' : '') +
       '<p class="gm-prompt">' + prompt + '</p>' +
       boardHTML +
       body +
       fb +
       (G.feedback ? '<button class="btn btn-primary" style="margin-top:14px" onclick="gameNext()">' + nextLabel + '</button>' : '') +
     '</div>';
+  gameSyncTimer();
+}
+
+function gameStopTimer() {
+  if (G && G.timerId) { clearInterval(G.timerId); G.timerId = null; }
+}
+
+function gameSyncTimer() {
+  if (!G) return;
+  gameStopTimer();
+  if (!G.def.timer || G.finished || G.feedback) return;
+  if (!G.deadline) G.deadline = Date.now() + G.def.timer * 1000;
+  G.timerId = setInterval(function () {
+    if (!G || G.finished) { gameStopTimer(); return; }
+    var left = Math.max(0, Math.ceil((G.deadline - Date.now()) / 1000));
+    var box = document.getElementById('gm-timer');
+    if (box) box.textContent = String(left);
+    if (left <= 0) {
+      gameStopTimer();
+      if (!G.feedback) {
+        var rr = G.def.rounds[G.ri];
+        G.feedback = { ok: false, text: "Time's up! The answer is " + rr.opts[rr.correct] + '.' };
+        G.missed.push({ prompt: rr.q });
+        renderGame();
+      }
+    }
+  }, 250);
 }
 
 function gameAnswer(idx) {
@@ -970,10 +1018,12 @@ function gameAnswer(idx) {
     }
     if (ok) G.borrowed = true;
   } else if (step.type === 'choice') {
+    var pickIdx = idx;
+    if (step.id === 'pick' && G.order && G.order[G.ri]) pickIdx = G.order[G.ri][idx];
     if (step.id === 'onesSub') G.answers[G.ri].ones = idx;
     if (step.id === 'tensSub') G.answers[G.ri].tens = idx;
-    if (step.id === 'pick') G.answers[G.ri].pick = idx;
-    ok = idx === step.correct;
+    if (step.id === 'pick') G.answers[G.ri].pick = pickIdx;
+    ok = pickIdx === step.correct;
     if (step.why) {
       text = (ok ? 'Yes! ' : 'Not quite. ') + step.why;
     } else {
@@ -1026,6 +1076,7 @@ function gameNext() {
   } else {
     G.si++;
   }
+  G.deadline = null;
   renderGame();
   window.scrollTo(0, 0);
 }
