@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Mr Sedik — Maths Lessons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=22">
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- ============ login screen ============ -->
+<section id="screen-login" class="wrap">
+  <div class="brand">
+    <div class="logo">MS</div>
+    <div>
+      <h1>Maths Lessons</h1>
+      <p>Mr Sedik · lessons and tests</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <div class="tabs">
+      <button id="tab-student" class="active" onclick="switchTab('student')">Student</button>
+      <button id="tab-parent" onclick="switchTab('parent')">Parent</button>
+    </div>
+
+    <div class="alert" id="login-error"></div>
+
+    <form id="form-student" onsubmit="doStudentLogin(event)">
+      <div class="field">
+        <label for="st-name">Your name</label>
+        <input id="st-name" type="text" placeholder="Type your name as Mr Sedik registered it" autocomplete="name" required>
+      </div>
+      <div class="code-box">
+        <label for="st-code">Your code</label>
+        <div class="code-row">
+          <input id="st-code" class="code-input" type="text" placeholder="S-XXXXXX" autocomplete="off"
+                 autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
+          <button type="button" class="paste-btn" onclick="pasteCode('st-code')">Paste</button>
+        </div>
+        <div class="hint">You got this code from Mr Sedik in class.</div>
+        <button type="button" class="link-btn" id="code-fallback-st" onclick="promptCode('st-code')">
+          Can't see the code box? Tap here
+        </button>
+      </div>
+      <button class="btn btn-primary" id="st-submit" type="submit" disabled>Log in</button>
+      <p id="login-status" class="hint" style="display:none;text-align:center;margin-top:10px"></p>
+    </form>
+
+    <form id="form-parent" class="hidden" onsubmit="doParentLogin(event)">
+      <div class="code-box">
+        <label for="pr-code">Parent code</label>
+        <div class="code-row">
+          <input id="pr-code" class="code-input" type="text" placeholder="P-XXXXXX" autocomplete="off"
+                 autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" required>
+          <button type="button" class="paste-btn" onclick="pasteCode('pr-code')">Paste</button>
+        </div>
+        <div class="hint">You see your child's results only.</div>
+        <button type="button" class="link-btn" id="code-fallback-pr" onclick="promptCode('pr-code')">
+          Can't see the code box? Tap here
+        </button>
+      </div>
+      <button class="btn btn-primary" id="pr-submit" type="submit" disabled>Log in</button>
+    </form>
+  </div>
+
+  <p class="note">
+    Your code is your key. Do not share it.<br>
+    If your code does not work, ask Mr Sedik.
+  </p>
+</section>
+
+<!-- ============ student app ============ -->
+<section id="screen-app" class="hidden">
+  <header class="app-header">
+    <div class="wrap row">
+      <div style="display:flex;align-items:center;gap:12px;min-width:0">
+        <div class="avatar" id="st-avatar">S</div>
+        <div style="min-width:0">
+          <h2 id="st-title">Hello</h2>
+          <p id="st-sub">Mr Sedik · maths lessons</p>
+        </div>
+      </div>
+      <button class="logout" onclick="logout()">Log out</button>
+    </div>
+  </header>
+  <main class="wrap main" id="view"></main>
+  <nav class="bottom-nav" id="nav">
+    <div class="inner">
+      <button data-v="lessons" class="active" onclick="go('lessons')">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg>
+        Lessons
+      </button>
+      <button data-v="exams" onclick="go('exams')">
+        <svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>
+        Tests
+      </button>
+      <button data-v="games" onclick="go('games')">
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="3"/><path d="M7 10.5v3"/><path d="M5.5 12h3"/><circle cx="16" cy="11" r="0.9"/><circle cx="18" cy="13" r="0.9"/></svg>
+        Games
+      </button>
+      <button data-v="results" onclick="go('results')">
+        <svg viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19H2"/></svg>
+        My results
+      </button>
+    </div>
+  </nav>
+</section>
+
+<!-- ============ parent screen ============ -->
+<section id="screen-parent" class="hidden">
+  <header class="app-header">
+    <div class="wrap row">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="avatar">P</div>
+        <div>
+          <h2 id="pr-title">Parent</h2>
+          <p id="pr-sub">Student progress</p>
+        </div>
+      </div>
+      <button class="logout" onclick="logout()">Log out</button>
+    </div>
+  </header>
+  <main class="wrap main" id="parent-view"></main>
+</section>
+
+<!-- ============ account owner screen ============ -->
+<section id="screen-resume" class="wrap hidden">
+  <div class="brand">
+    <div class="logo">MS</div>
+    <div>
+      <h1>Maths Lessons</h1>
+      <p>Mr Sedik · lessons and tests</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <p class="card-title">Who is logging in?</p>
+    <p class="card-sub" id="resume-sub">Last account on this device:</p>
+    <div style="margin-top:14px">
+      <button class="btn btn-primary" id="resume-yes" onclick="resumeContinue()">That is me, continue</button>
+      <button class="btn btn-ghost" style="margin-top:10px" onclick="resumeSwitch()">Not me, enter a code</button>
+    </div>
+    <p class="hint" style="margin-top:12px;text-align:center">If this is not your device, choose "Not me" and type your code.</p>
+  </div>
+</section>
+
+<script src="app.js?v=16"></script>
+<script src="game-preview.js?v=1"></script>
+<script>
+/* ================== app state ================== */
+var S = {
+  role: null,      // student | parent
+  code: null,
+  name: null,
+  home: null,
+  view: 'lessons',
+  lesson: null,
+  exam: null,
+  qi: 0,
+  answers: {},
+  result: null
+};
+
+var SESSION_KEY = 'ms_session_v1';
+
+function saveSession() {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ role: S.role, code: S.code, name: S.name }));
+  } catch (e) {}
+}
+
+function clearSession() {
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+}
+
+function loadSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }
+  catch (e) { return null; }
+}
+
+/* ================== login ================== */
+function switchTab(which) {
+  el('tab-student').classList.toggle('active', which === 'student');
+  el('tab-parent').classList.toggle('active', which === 'parent');
+  el('form-student').classList.toggle('hidden', which !== 'student');
+  el('form-parent').classList.toggle('hidden', which !== 'parent');
+  el('login-error').classList.remove('show');
+}
+
+function loginError(msg) {
+  var box = el('login-error');
+  box.textContent = msg;
+  box.classList.add('show');
+}
+
+function doStudentLogin(e) {
+  e.preventDefault();
+  var name = el('st-name').value.trim();
+  var code = cleanCode(el('st-code').value);
+  if (!name || !code) return;
+  var btn = el('st-submit');
+  el('login-error').classList.remove('show');
+  btn.disabled = true; btn.textContent = 'Checking code...';
+  var slow = setTimeout(function () { slowNotice(true); }, 5000);
+  api('studentLogin', { name: name, code: code }).then(function (r) {
+    clearTimeout(slow); slowNotice(false);
+    btn.disabled = false; btn.textContent = 'Log in';
+    if (!r || !r.ok) { loginError((r && r.error) || 'Could not sign you in. Try again.'); return; }
+    S.role = 'student'; S.code = r.code || code; S.name = r.student.name;
+    S.home = r; S.view = 'lessons';
+    saveSession();
+    openStudentApp();
+  }).catch(function (err) {
+    clearTimeout(slow); slowNotice(false);
+    btn.disabled = false; btn.textContent = 'Log in';
+    loginError(err.message || 'Connection problem. Try again.');
+  });
+}
+
+function doParentLogin(e) {
+  e.preventDefault();
+  var code = cleanCode(el('pr-code').value);
+  if (!code) return;
+  var btn = el('pr-submit');
+  el('login-error').classList.remove('show');
+  btn.disabled = true; btn.textContent = 'Checking code...';
+  var slow = setTimeout(function () { slowNotice(true); }, 5000);
+  api('parentLogin', { code: code }).then(function (r) {
+    clearTimeout(slow); slowNotice(false);
+    btn.disabled = false; btn.textContent = 'Log in';
+    if (!r || !r.ok) { loginError((r && r.error) || 'That code is not correct.'); return; }
+    S.role = 'parent'; S.code = code; S.name = r.child.name;
+    S.home = r;
+    saveSession();
+    openParentApp(r);
+  }).catch(function (err) {
+    clearTimeout(slow); slowNotice(false);
+    btn.disabled = false; btn.textContent = 'Log in';
+    loginError(err.message || 'Connection problem. Try again.');
+  });
+}
+
+function logout() {
+  clearSession();
+  S = { role: null, code: null, name: null, home: null, view: 'lessons', lesson: null, exam: null, qi: 0, answers: {}, result: null };
+  el('screen-app').classList.add('hidden');
+  el('screen-parent').classList.add('hidden');
+  el('screen-login').classList.remove('hidden');
+  el('st-code').value = '';
+  el('pr-code').value = '';
+  el('login-error').classList.remove('show');
+}
+
+/* ================== student app ================== */
+function openStudentApp() {
+  el('screen-login').classList.add('hidden');
+  el('screen-parent').classList.add('hidden');
+  el('screen-app').classList.remove('hidden');
+  el('st-title').textContent = 'Hello ' + S.name;
+  el('st-avatar').textContent = (S.name || 'S').trim().charAt(0);
+  var st = (S.home && S.home.student) || {};
+  var bits = [];
+  if (st.slot) bits.push(st.slot);
+  if (st.year) bits.push(st.year);
+  if (el('st-sub')) el('st-sub').textContent = (bits.length ? bits.join(' · ') + ' · ' : '') + 'Mr Sedik · maths lessons';
+  go(S.view || 'lessons');
+}
+
+function go(view) {
+  S.view = view;
+  S.lesson = null;
+  S.exam = null;
+  S.result = null;
+  document.querySelectorAll('#nav button').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-v') === view);
+  });
+  if (view === 'lessons') renderLessons();
+  else if (view === 'exams') renderExams();
+  else if (view === 'games') renderGames();
+  else if (view === 'results') renderResults();
+  window.scrollTo(0, 0);
+}
+
+function renderLessons() {
+  var lessons = (S.home && S.home.lessons) || [];
+  var html = '';
+  if (!lessons.length) {
+    var ny = S.home && S.home.student && S.home.student.noYear;
+    html = ny
+      ? '<div class="empty">Your year is not set yet.<br>Ask Mr Sedik to set your year and your lessons will appear here.</div>'
+      : '<div class="empty">No lessons are open for your year yet.<br>They appear here as soon as Mr Sedik opens them.</div>';
+  } else {
+    lessons.forEach(function (l, i) {
+      html += '<div class="list-item" onclick="openLesson(\'' + esc(l.id) + '\')">' +
+        '<div class="ico">' + (i + 1) + '</div>' +
+        '<div style="min-width:0"><h3>' + esc(l.title) + '</h3>' +
+        (l.desc ? '<p>' + esc(l.desc) + '</p>' : '') + '</div>' +
+        '<div class="go">›</div></div>';
+    });
+  }
+  el('view').innerHTML = html;
+}
+
+function loadLessonPages(id) {
+  api('lessonPages', { code: S.code, lessonId: id }).then(function (r) {
+    var box = document.getElementById('lesson-pages');
+    if (!box) return;
+    if (!r || !r.ok) {
+      box.innerHTML = '<p class="video-cap">' + esc((r && r.error) || 'Could not load the explanation') + '</p>';
+      return;
+    }
+    box.innerHTML = (r.pages || []).map(function (p, i) {
+      return '<img class="memo-page" src="data:image/jpeg;base64,' + p.data + '" alt="Page ' + (i + 1) + '">';
+    }).join('');
+  }).catch(function () {
+    var box = document.getElementById('lesson-pages');
+    if (box) box.innerHTML = '<p class="video-cap">Could not load the explanation. Try again.</p>';
+  });
+}
+
+function openLesson(id) {
+  var lessons = (S.home && S.home.lessons) || [];
+  var l = null;
+  for (var i = 0; i < lessons.length; i++) if (lessons[i].id === id) l = lessons[i];
+  if (!l) return;
+  S.lesson = l;
+  var vids = [l.youtubeId, l.youtubeId2].filter(Boolean);
+  var media = vids.map(function (v, i) {
+    var vid = ytId(v);
+    if (!vid) return '';
+    return (i ? '<p class="video-cap">Explanation video</p>' : '') +
+      '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + vid +
+      '?rel=0&modestbranding=1&playsinline=1" title="' + esc(l.title) +
+      '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+  }).join('');
+  if (!media) media = '<div class="video-fallback">Lesson video coming soon</div>';
+  var body = l.content
+    ? '<div class="lesson-body">' + l.content + '</div>'
+    : (l.desc ? '<p style="color:#334155;font-size:14.5px;margin:14px 0 0;line-height:1.9">' + esc(l.desc) + '</p>' : '');
+  var pagesBox = l.hasPages ? '<div id="lesson-pages" class="lesson-pages"><div class="loader"><div class="spinner"></div></div></div>' : '';
+  var examTop = l.examId
+    ? '<div class="exam-cta">' +
+        '<button class="btn btn-primary" onclick="startExam(\'' + esc(l.examId) + '\')">Lesson test ✎</button>' +
+        '<p class="exam-cta-hint">Test yourself on this lesson. Marked instantly.</p>' +
+      '</div>'
+    : '<p class="video-cap" style="margin:14px 0 0">Lesson test coming soon</p>';
+  var gameBox = (typeof gameCTA === 'function') ? gameCTA(l.id) : '';
+  var examBottom = l.examId
+    ? '<div class="exam-cta bottom">' +
+        '<button class="btn btn-ghost" onclick="startExam(\'' + esc(l.examId) + '\')">Lesson test ✎</button>' +
+      '</div>'
+    : '';
+  el('view').innerHTML =
+    '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="go(\'lessons\')">‹ All lessons</button>' +
+    '<div class="card">' +
+      '<h2 class="card-title" style="margin-bottom:4px">' + esc(l.title) + '</h2>' +
+      (l.desc ? '<p style="color:#64748b;font-size:13px;margin:0 0 6px">' + esc(l.desc) + '</p>' : '') +
+      examTop +
+      gameBox +
+      media +
+      body +
+      pagesBox +
+      examBottom +
+    '</div>';
+  if (l.hasPages) loadLessonPages(l.id);
+  window.scrollTo(0, 0);
+}
+
+function renderExams() {
+  var exams = (S.home && S.home.exams) || [];
+  var html = '';
+  if (!exams.length) {
+    var ny2 = S.home && S.home.student && S.home.student.noYear;
+    html = ny2
+      ? '<div class="empty">Your year is not set yet.<br>Ask Mr Sedik to set your year and your tests will appear here.</div>'
+      : '<div class="empty">No tests for your year yet.<br>They appear here as soon as Mr Sedik adds one.</div>';
+  } else {
+    exams.forEach(function (x) {
+      var badge = x.best === null
+        ? '<span class="badge gray">Not taken yet</span>'
+        : '<span class="badge green">Best score ' + x.best + '%</span>';
+      var lessonForExam = null;
+      ((S.home && S.home.lessons) || []).forEach(function (l) { if (l.examId === x.id) lessonForExam = l; });
+      var gameLine = (lessonForExam && typeof gameForLesson === 'function' && gameForLesson(lessonForExam.id))
+        ? '<button class="btn btn-game btn-sm" style="margin-top:9px" onclick="event.stopPropagation();openLesson(\'' +
+            esc(lessonForExam.id) + '\')">Play the game ▶</button>'
+        : '';
+      html += '<div class="list-item" onclick="startExam(\'' + esc(x.id) + '\')">' +
+        '<div class="ico amber">✎</div>' +
+        '<div style="min-width:0"><h3>' + esc(x.title) + '</h3>' +
+        (x.lessonTitle ? '<p class="exam-lesson">' + esc(x.lessonTitle) + '</p>' : '') +
+        '<p>' + x.questionsCount + ' questions · ' + x.maxScore + ' marks · ' + badge + '</p>' +
+        gameLine + '</div>' +
+        '<div class="go">›</div></div>';
+    });
+  }
+  el('view').innerHTML = html;
+}
+
+function startExam(id) {
+  el('view').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  api('getExam', { code: S.code, examId: id }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'Could not open the test'); go('exams'); return; }
+    S.exam = r;
+    S.examStart = Date.now();
+    S.qi = 0;
+    S.answers = {};
+    renderQuestion();
+  }).catch(function (e) { toast(e.message); go('exams'); });
+}
+
+function renderQuestion() {
+  var qs = S.exam.questions;
+  var q = qs[S.qi];
+  var total = qs.length;
+  var answered = Object.keys(S.answers).filter(function (k) { return String(S.answers[k]).trim() !== ''; }).length;
+  var pct = Math.round(((S.qi) / total) * 100);
+
+  var body = '';
+  if (q.type === 'mcq') {
+    q.choices.forEach(function (c, i) {
+      var sel = String(S.answers[q.id]) === String(i);
+      body += '<label class="option' + (sel ? ' selected' : '') + '" onclick="pick(\'' + esc(q.id) + '\',' + i + ')">' +
+        '<input type="radio" name="q_' + esc(q.id) + '"' + (sel ? ' checked' : '') + '>' +
+        '<span>' + esc(c) + '</span></label>';
+    });
+  } else {
+    body += '<input class="answer-input" id="short-' + esc(q.id) + '" type="text" inputmode="text" ' +
+      'autocomplete="off" placeholder="Type your answer" value="' + esc(S.answers[q.id] || '') + '" ' +
+      'oninput="setShort(\'' + esc(q.id) + '\',this.value)">';
+  }
+
+  var last = S.qi === total - 1;
+  el('view').innerHTML =
+    '<button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="confirmExit()">‹ Exit</button>' +
+    '<div class="exam-bar"><span>' + esc(S.exam.exam.title) + '</span><span>Question ' + (S.qi + 1) + ' of ' + total + '</span></div>' +
+    '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="card">' +
+      '<p class="q-text">' + esc(q.text) + '</p>' + body +
+      '<div style="font-size:12.5px;color:#64748b;margin-top:6px">Mark: ' + q.points + '</div>' +
+    '</div>' +
+    '<div class="btn-row" style="margin-top:16px">' +
+      (S.qi > 0 ? '<button class="btn btn-ghost" onclick="prevQ()">Back</button>' : '') +
+      (last
+        ? '<button class="btn btn-primary" onclick="submitExam()">Submit test</button>'
+        : '<button class="btn btn-primary" onclick="nextQ()">Next</button>') +
+    '</div>' +
+    '<p style="text-align:center;font-size:12.5px;color:#64748b;margin-top:14px">Answered ' + answered + ' of ' + total + '</p>';
+  window.scrollTo(0, 0);
+}
+
+function pick(qid, idx) {
+  S.answers[qid] = idx;
+  renderQuestion();
+}
+
+function setShort(qid, val) {
+  S.answers[qid] = val;
+}
+
+function nextQ() {
+  if (S.qi < S.exam.questions.length - 1) { S.qi++; renderQuestion(); }
+}
+
+function prevQ() {
+  if (S.qi > 0) { S.qi--; renderQuestion(); }
+}
+
+function confirmExit() {
+  if (confirm('Leave the test? Your answers will not be saved.')) go('exams');
+}
+
+function submitExam() {
+  var total = S.exam.questions.length;
+  var answered = Object.keys(S.answers).filter(function (k) { return String(S.answers[k]).trim() !== ''; }).length;
+  var msg = answered < total
+    ? (total - answered) + ' question(s) still unanswered. Submit anyway?'
+    : 'Finished? Submit your test?';
+  if (!confirm(msg)) return;
+
+  el('view').innerHTML = '<div class="loader"><div class="spinner"></div><p style="color:#64748b;font-size:14px;margin-top:10px">Marking...</p></div>';
+  api('submitExam', { code: S.code, examId: S.exam.exam.id, answers: S.answers, durationMs: S.examStart ? (Date.now() - S.examStart) : 0 }).then(function (r) {
+    if (!r || !r.ok) { toast((r && r.error) || 'Could not submit'); return; }
+    S.result = r.result;
+    renderResult();
+    refreshHome();
+  }).catch(function (e) { toast(e.message); });
+}
+
+function renderResult() {
+  var r = S.result;
+  var color = pctColor(r.percent);
+  var review = '';
+  r.details.forEach(function (d, i) {
+    review += '<div class="rev-item' + (d.correct ? '' : ' wrong') + '">' +
+      '<p class="q">' + (i + 1) + '. ' + esc(d.text) + '</p>' +
+      (d.correct
+        ? '<div class="line ok">✓ Your answer: ' + esc(d.yourAnswer || '—') + ' (' + d.awarded + ' mark(s))</div>'
+        : '<div class="line bad">✗ Your answer: ' + esc(d.yourAnswer || 'No answer') + ' (0 marks)</div>' +
+          '<div class="line"><b>Correct answer:</b> ' + esc(d.correctAnswer) + '</div>') +
+      '</div>';
+  });
+
+  el('view').innerHTML =
+    '<div class="score-card">' +
+      '<div class="ring" style="--pct:' + r.percent + ';--ring-c:' + color + '"><b>' + r.percent + '<small>%</small></b></div>' +
+      '<h2>' + scoreMessage(r.percent) + '</h2>' +
+      '<p>' + esc(r.examTitle) + '</p>' +
+      '<p style="margin-top:8px;font-size:15px;color:#0f172a;font-weight:800">Score: ' + r.score + ' out of ' + r.max + '</p>' +
+    '</div>' +
+    '<div class="section-head"><h3>Question review</h3></div>' +
+    review +
+    '<div class="btn-row" style="margin-top:8px">' +
+      '<button class="btn btn-ghost" onclick="go(\'exams\')">All tests</button>' +
+      '<button class="btn btn-primary" onclick="go(\'results\')">My results</button>' +
+    '</div>';
+  window.scrollTo(0, 0);
+}
+
+function renderGames() {
+  var lessons = (S.home && S.home.lessons) || [];
+  var saved = (S.home && S.home.games) || {};
+  var list = [];
+  lessons.forEach(function (l) {
+    if (typeof gameForLesson !== 'function') return;
+    var key = gameForLesson(l.id);
+    if (key && GAME_DEFS[key]) list.push({ key: key, lesson: l, def: GAME_DEFS[key] });
+  });
+  var html = '';
+  if (!list.length) {
+    var ny3 = S.home && S.home.student && S.home.student.noYear;
+    html = ny3
+      ? '<div class="empty">Your year is not set yet.<br>Ask Mr Sedik to set your year and the games will appear here.</div>'
+      : '<div class="empty">No games for your year yet.<br>They appear here as soon as Mr Sedik opens a lesson with a game.</div>';
+  } else {
+    list.forEach(function (g) {
+      var sc = saved[g.key];
+      var line;
+      if (sc && sc.last) {
+        line = '<span class="badge green">Last score ' + sc.last.score + ' / ' + sc.last.max + '</span>';
+        if (sc.attempts > 1) line += ' <span class="badge gray">best ' + sc.bestScore + ' / ' + sc.bestMax + '</span>';
+      } else {
+        line = '<span class="badge gray">Not played yet</span>';
+      }
+      html += '<div class="list-item" onclick="startGame(\'' + g.key + '\')">' +
+        '<div class="ico amber">▶</div>' +
+        '<div style="min-width:0"><h3>' + esc(g.def.title) + '</h3>' +
+        '<p>' + esc(g.lesson.title) + '</p>' +
+        '<p>' + line + '</p></div>' +
+        '<div class="go">›</div></div>';
+    });
+    html += '<p class="note">Games are not tests. Play as many times as you like, your last score is the one that shows.</p>';
+  }
+  el('view').innerHTML = html;
+}
+
+function renderResults() {
+  api('myResults', { code: S.code }).then(function (r) {
+    if (!r || !r.ok) { el('view').innerHTML = '<div class="empty">' + esc((r && r.error) || 'Could not load results') + '</div>'; return; }
+    var rows = r.results || [];
+    var html = '';
+    var stats = (S.home && S.home.stats) || { examsDone: 0, examsTotal: 0, average: 0 };
+    html += '<div class="stats">' +
+      '<div class="stat"><b>' + stats.examsDone + '</b><span>tests taken</span></div>' +
+      '<div class="stat"><b>' + stats.average + '%</b><span>your average</span></div>' +
+      '<div class="stat"><b>' + stats.examsTotal + '</b><span>tests available</span></div>' +
+      '</div>';
+    if (!rows.length) {
+      html += '<div class="empty">You have not taken a test yet.<br>Start from the Tests tab.</div>';
+    } else {
+      rows.forEach(function (s) {
+        var good = s.percent >= 50;
+        html += '<div class="list-item" style="cursor:default">' +
+          '<div class="ico" style="background:' + (good ? '#dcfce7' : '#fee2e2') + ';color:' +
+            (good ? '#15803d' : '#b91c1c') + '">' + s.percent + '%</div>' +
+          '<div style="min-width:0"><h3>' + esc(s.examTitle) + '</h3>' +
+          '<p>' + s.score + ' out of ' + s.max + ' · ' + fmtDate(s.date) + '</p></div></div>';
+      });
+    }
+    el('view').innerHTML = html;
+  }).catch(function (e) {
+    el('view').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
+  });
+}
+
+function refreshHome() {
+  api('studentHome', { code: S.code }).then(function (r) {
+    if (r && r.ok) { S.home = r; S.name = r.student.name; }
+  }).catch(function () {});
+}
+
+/* ================== parent screen ================== */
+function openParentApp(r) {
+  el('screen-login').classList.add('hidden');
+  el('screen-app').classList.add('hidden');
+  el('screen-parent').classList.remove('hidden');
+  el('pr-title').textContent = 'Parent of ' + r.child.name;
+  el('pr-sub').textContent = 'You see ' + r.child.name + "'s results only" +
+    ((r.child.year) ? ' · ' + r.child.year : '');
+
+  var st = r.stats || { examsDone: 0, examsTotal: 0, average: 0 };
+  var html = '<div class="stats">' +
+    '<div class="stat"><b>' + st.examsDone + '</b><span>tests taken</span></div>' +
+    '<div class="stat"><b>' + st.average + '%</b><span>average</span></div>' +
+    '<div class="stat"><b>' + st.examsTotal + '</b><span>tests available</span></div>' +
+    '</div>' +
+    '<div id="pr-rank"></div>';
+
+  var exams = r.exams || [];
+  html += '<div class="section-head"><h3>Tests</h3></div>';
+  if (!exams.length) {
+    html += '<div class="empty">No tests available yet.</div>';
+  } else {
+    exams.forEach(function (x) {
+      var best = x.best === null ? '<span class="badge gray">Not taken</span>'
+        : '<span class="badge ' + (x.best >= 50 ? 'green' : 'red') + '">Best score ' + x.best + '%</span>';
+      html += '<div class="list-item" style="cursor:default">' +
+        '<div class="ico amber">✎</div>' +
+        '<div style="min-width:0"><h3>' + esc(x.title) + '</h3>' +
+        '<p>' + best + (x.attempts ? ' · attempts: ' + x.attempts : '') + '</p></div></div>';
+    });
+  }
+
+  html += '<div class="section-head"><h3>Games</h3></div><div id="pr-games"><div class="loader"><div class="spinner"></div></div></div>';
+
+  var rows = r.results || [];
+  html += '<div class="section-head"><h3>Score history</h3></div>';
+  if (!rows.length) {
+    html += '<div class="empty">No scores recorded yet.</div>';
+  } else {
+    rows.forEach(function (s) {
+      var good = s.percent >= 50;
+      html += '<div class="list-item" style="cursor:default">' +
+        '<div class="ico" style="background:' + (good ? '#dcfce7' : '#fee2e2') + ';color:' +
+          (good ? '#15803d' : '#b91c1c') + '">' + s.percent + '%</div>' +
+        '<div style="min-width:0"><h3>' + esc(s.examTitle) + '</h3>' +
+        '<p>' + s.score + ' out of ' + s.max + ' · ' + fmtDate(s.date) + '</p></div></div>';
+    });
+  }
+  html += '<p class="note">You see ' + esc(r.child.name) + "'s results only, no other student's data.</p>";
+  el('parent-view').innerHTML = html;
+  loadParentRank();
+  window.scrollTo(0, 0);
+}
+
+/* ================== boot ================== */
+var RESUME = null;
+
+function ordinal(n) {
+  var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+function loadParentRank() {
+  var box = document.getElementById('pr-rank');
+  if (!box) return;
+  api('yearBoard', { parentCode: S.code }).then(function (r) {
+    if (!r || !r.ok || !r.me) { box.innerHTML = ''; return; }
+    var me = r.me;
+    box.innerHTML = '<div class="rank-card">' +
+      '<p class="rank-kicker">Class ranking · ' + esc(r.year || '') + '</p>' +
+      '<p class="rank-line">' + esc(me.name) + ' is <b>' + ordinal(me.rank) + '</b> out of ' + r.size + '</p>' +
+      '<div class="rank-stats">' +
+        '<div><b>' + me.examPct + '%</b><span>tests</span></div>' +
+        '<div><b>' + me.gamePct + '%</b><span>games</span></div>' +
+        '<div><b>' + (me.combined === null ? '—' : me.combined) + '</b><span>total</span></div>' +
+      '</div>' +
+      '<p class="rank-note">Only ' + esc(me.name) + "'s own numbers are shown here." + '</p>' +
+      '</div>';
+    renderParentGames(r.games || []);
+  }).catch(function () { box.innerHTML = ''; });
+}
+
+function renderParentGames(games) {
+  var box = document.getElementById('pr-games');
+  if (!box) return;
+  if (!games.length) {
+    box.innerHTML = '<div class="empty">No games played yet.</div>';
+    return;
+  }
+  box.innerHTML = games.map(function (g) {
+    var last = g.last
+      ? '<span class="badge ' + (g.last.percent >= 50 ? 'green' : 'red') + '">Last score ' + g.last.score + ' / ' + g.last.max + '</span>'
+      : '<span class="badge gray">Not played</span>';
+    var best = (g.attempts > 1)
+      ? '<span class="badge gray">best ' + g.bestScore + ' / ' + g.bestMax + '</span>'
+      : '';
+    return '<div class="list-item" style="cursor:default">' +
+      '<div class="ico amber">▶</div>' +
+      '<div style="min-width:0"><h3>' + esc(g.title) + '</h3>' +
+      '<p>' + last + ' ' + best + (g.attempts ? ' · attempts: ' + g.attempts : '') + '</p></div></div>';
+  }).join('');
+}
+
+function showResume(s) {
+  RESUME = s;
+  el('screen-login').classList.add('hidden');
+  el('screen-app').classList.add('hidden');
+  el('screen-parent').classList.add('hidden');
+  el('screen-resume').classList.remove('hidden');
+  var who = s.role === 'parent' ? ('Parent of ' + (s.name || '')) : (s.name || '');
+  el('resume-sub').textContent = 'Last account on this device: ' + who;
+}
+
+function resumeSwitch() {
+  clearSession();
+  RESUME = null;
+  el('screen-resume').classList.add('hidden');
+  el('screen-login').classList.remove('hidden');
+  el('st-code').value = '';
+  el('pr-code').value = '';
+  el('st-name').value = '';
+  el('login-error').classList.remove('show');
+}
+
+function resumeContinue() {
+  var s = RESUME;
+  if (!s || !s.code) { resumeSwitch(); return; }
+  var btn = el('resume-yes');
+  if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; }
+  if (s.role === 'parent') {
+    api('parentLogin', { code: s.code }).then(function (r) {
+      if (btn) { btn.disabled = false; btn.textContent = 'That is me, continue'; }
+      if (r && r.ok) {
+        el('screen-resume').classList.add('hidden');
+        S.role = 'parent'; S.code = s.code; S.name = r.child.name; S.home = r;
+        saveSession(); openParentApp(r);
+      } else { resumeSwitch(); }
+    }).catch(function () { resumeSwitch(); });
+  } else {
+    api('studentHome', { code: s.code }).then(function (r) {
+      if (btn) { btn.disabled = false; btn.textContent = 'That is me, continue'; }
+      if (r && r.ok) {
+        el('screen-resume').classList.add('hidden');
+        S.role = 'student'; S.code = s.code; S.name = r.student.name; S.home = r; S.view = 'lessons';
+        saveSession(); openStudentApp();
+      } else { resumeSwitch(); }
+    }).catch(function () { resumeSwitch(); });
+  }
+}
+
+(function boot() {
+  var s = loadSession();
+  if (!s || !s.code) return;
+  showResume(s);
+})();
+</script>
+<script>
+watchCodeField('st-code', 'st-submit', 'code-fallback-st');
+watchCodeField('pr-code', 'pr-submit', 'code-fallback-pr');
+/* معاينة من لوحة التحكم: index.html?preview=<lessonId>&view=lesson|game|test
+   بتدخل بحساب المعاينة (Test) عشان الدرس يفتح زي الطالب بالظبط من غير تسجيل بيانات */
+(function previewBoot() {
+  var q = location.search;
+  var m = /[?&]preview=([^&]+)/.exec(q);
+  if (!m) return;
+  var lessonId = decodeURIComponent(m[1]);
+  var v = /[?&]view=(lesson|game|test)/.exec(q);
+  var want = v ? v[1] : 'lesson';
+  function hideLoginScreens() {
+    var a = el('screen-login'), b = el('screen-parent');
+    if (a) a.classList.add('hidden');
+    if (b) b.classList.add('hidden');
+  }
+  hideLoginScreens();
+  el('screen-parent').classList.add('hidden');
+  el('screen-app').classList.remove('hidden');
+  el('view').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  api('studentLogin', { name: 'Test', code: 'TEST' }).then(function (r) {
+    if (!r || !r.ok) { el('view').innerHTML = '<div class="empty">Preview: could not open the lesson.</div>'; return; }
+    S.role = 'student'; S.code = 'TEST'; S.name = r.student.name; S.home = r; S.view = 'lessons';
+    openStudentApp();
+    var l = null;
+    (r.lessons || []).forEach(function (x) { if (x.id === lessonId) l = x; });
+    if (!l) { el('view').innerHTML = '<div class="empty">Preview: lesson not found.</div>'; return; }
+    if (want === 'test') {
+      if (l.examId) startExam(l.examId);
+      else el('view').innerHTML = '<div class="empty">This lesson has no test yet.</div>';
+      hideLoginScreens();
+      setTimeout(hideLoginScreens, 1200);
+      return;
+    }
+    openLesson(l.id);
+    hideLoginScreens();
+    setTimeout(hideLoginScreens, 800);
+    if (want === 'game') {
+      setTimeout(function () {
+        var key = (typeof gameForLesson === 'function') ? gameForLesson(l.id) : null;
+        if (key) startGame(key); else toast('This lesson has no game yet.');
+      }, 400);
+    }
+  }).catch(function (e) { el('view').innerHTML = '<div class="empty">Preview: ' + esc(e.message) + '</div>'; });
+})();
+</script>
+</body>
+</html>
