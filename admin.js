@@ -340,6 +340,9 @@ function renderLessonsAdmin() {
           '<button class="btn btn-sm ' + (open ? 'btn-close-lesson' : 'btn-primary') + '" onclick="toggleLesson(\'' + esc(l.id) + '\',' + (open ? 'false' : 'true') + ')">' +
             (open ? 'اقفل' : 'افتح') + '</button>' +
           '<button class="btn btn-sm" onclick="openLessonStudents(\'' + esc(l.id) + '\')">الطلبة</button>' +
+          '<button class="btn btn-sm btn-preview" onclick="previewLesson(\'' + esc(l.id) + '\',\'lesson\')">معاينة الدرس</button>' +
+          (l.examId ? '<button class="btn btn-sm btn-preview" onclick="previewLesson(\'' + esc(l.id) + '\',\'test\')">الامتحان</button>' : '') +
+          '<button class="btn btn-sm btn-preview" onclick="previewLesson(\'' + esc(l.id) + '\',\'game\')">اللعبة</button>' +
           '<button class="btn btn-danger btn-sm" onclick="removeLesson(\'' + esc(l.id) + '\')">حذف</button>' +
         '</div>' +
       '</div></div>';
@@ -347,8 +350,13 @@ function renderLessonsAdmin() {
   el('view').innerHTML = html;
 }
 
-function toggleLesson(id, makeVisible) {
-  var open = !!makeVisible;
+/* معاينة الدرس زي الطالب: بتفتح المنصة في تاب جديد بحساب المعاينة */
+function previewLesson(id, view) {
+  var url = 'index.html?preview=' + encodeURIComponent(id) + '&view=' + encodeURIComponent(view || 'lesson');
+  window.open(url, '_blank');
+}
+
+function toggleLesson(id, makeVisible) {  var open = !!makeVisible;
   adminCall('updateLesson', { lessonId: id, visible: open }).then(function (r) {
     if (!r || !r.ok) { toast((r && r.error) || 'مش قادر أغيّر حالة الدرس'); return; }
     (A.data.lessons || []).forEach(function (l) { if (l.id === id) l.visible = open; });

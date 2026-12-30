@@ -151,7 +151,7 @@
 </section>
 
 <script src="app.js?v=16"></script>
-<script src="game.js?v=12"></script>
+<script src="game.js?v=13"></script>
 <script>
 /* ================== app state ================== */
 var S = {
@@ -754,6 +754,40 @@ function resumeContinue() {
 <script>
 watchCodeField('st-code', 'st-submit', 'code-fallback-st');
 watchCodeField('pr-code', 'pr-submit', 'code-fallback-pr');
+/* معاينة من لوحة التحكم: index.html?preview=<lessonId>&view=lesson|game|test
+   بتدخل بحساب المعاينة (Test) عشان الدرس يفتح زي الطالب بالظبط من غير تسجيل بيانات */
+(function previewBoot() {
+  var q = location.search;
+  var m = /[?&]preview=([^&]+)/.exec(q);
+  if (!m) return;
+  var lessonId = decodeURIComponent(m[1]);
+  var v = /[?&]view=(lesson|game|test)/.exec(q);
+  var want = v ? v[1] : 'lesson';
+  el('screen-login').classList.add('hidden');
+  el('screen-parent').classList.add('hidden');
+  el('screen-app').classList.remove('hidden');
+  el('view').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  api('studentLogin', { name: 'Test', code: 'TEST' }).then(function (r) {
+    if (!r || !r.ok) { el('view').innerHTML = '<div class="empty">Preview: could not open the lesson.</div>'; return; }
+    S.role = 'student'; S.code = 'TEST'; S.name = r.student.name; S.home = r; S.view = 'lessons';
+    openStudentApp();
+    var l = null;
+    (r.lessons || []).forEach(function (x) { if (x.id === lessonId) l = x; });
+    if (!l) { el('view').innerHTML = '<div class="empty">Preview: lesson not found.</div>'; return; }
+    if (want === 'test') {
+      if (l.examId) startExam(l.examId);
+      else el('view').innerHTML = '<div class="empty">This lesson has no test yet.</div>';
+      return;
+    }
+    openLesson(l.id);
+    if (want === 'game') {
+      setTimeout(function () {
+        var key = (typeof gameForLesson === 'function') ? gameForLesson(l.id) : null;
+        if (key) startGame(key); else toast('This lesson has no game yet.');
+      }, 400);
+    }
+  }).catch(function (e) { el('view').innerHTML = '<div class="empty">Preview: ' + esc(e.message) + '</div>'; });
+})();
 </script>
 </body>
 </html>

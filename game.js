@@ -243,6 +243,64 @@ var GAME_DEFS = {
       { q: "Add 3, then multiply by 10. Start at 2. What is the third number?", opts: ["5", "50", "23"], correct: 1,
         why: "2 + 3 = 5, then 5 x 10 = 50." }
     ]
+  },
+  "data-lab": {
+    title: "Data Lab",
+    lessonId: "ls_82ee8f6d4d",
+    kind: 'quiz',
+    intro: "Tables, pictograms and block graphs.",
+    cheer: "Data star!",
+    rounds: [
+      { q: "The numbers we collect and write down are called ...", opts: ["a table", "data", "a picture"], correct: 1,
+        why: "The numbers we collect are called data." },
+      { q: "In a pictogram, one picture stands for ...", opts: ["one thing", "ten things", "five things"], correct: 0,
+        why: "Every picture stands for 1 thing." },
+      { q: "Ice creams: chocolate 4, strawberry 2, coconut 1, mango 3. Which is the most?", opts: ["coconut", "mango", "chocolate"], correct: 2,
+        why: "Chocolate has 4, more than any other flavour." },
+      { q: "Same numbers. Which is the least?", opts: ["coconut", "strawberry", "mango"], correct: 0,
+        why: "Coconut has 1, the smallest number." },
+      { q: "Same numbers. How many altogether?", opts: ["10", "9", "12"], correct: 0,
+        why: "4 + 2 + 1 + 3 = 10 ice creams altogether." },
+      { q: "Worms 5, spiders 2, ants 7, beetles 3. Which did they see the most?", opts: ["ants", "worms", "beetles"], correct: 0,
+        why: "Ants have 7 pictures, the most of all." },
+      { q: "Same numbers. How many altogether?", opts: ["12", "17", "15"], correct: 1,
+        why: "5 + 2 + 7 + 3 = 17 altogether." },
+      { q: "In a block graph, what do we write up the side?", opts: ["the names", "the numbers", "the colours"], correct: 1,
+        why: "Write the names along the bottom and the numbers up the side." },
+      { q: "The tallest bar in a block graph shows ...", opts: ["the least", "the most", "nothing"], correct: 1,
+        why: "The tallest bar is the group with the most." },
+      { q: "A table, a pictogram and a block graph all show the same ...", opts: ["data", "colours", "names"], correct: 0,
+        why: "All three show the same data in different ways." }
+    ]
+  },
+  "sort-lab": {
+    title: "Sort Lab",
+    lessonId: "ls_df16737a78",
+    kind: 'quiz',
+    intro: "Venn diagrams and Carroll diagrams.",
+    cheer: "Sorting star!",
+    rounds: [
+      { q: "A diagram with one hoop and a rule on it is a ...", opts: ["Carroll diagram", "Venn diagram", "table"], correct: 1,
+        why: "A hoop with a rule is a Venn diagram." },
+      { q: "6, 4, 3, 2, 9, 7, 1. The rule is more than 5. Which numbers go inside?", opts: ["1, 2, 3 and 4", "6, 7 and 9", "4, 6 and 7"], correct: 1,
+        why: "6, 7 and 9 are more than 5, so they go inside." },
+      { q: "Same numbers and rule. Which numbers stay outside?", opts: ["1, 2, 3 and 4", "6, 7 and 9", "2, 3 and 9"], correct: 0,
+        why: "1, 2, 3 and 4 are not more than 5, so they stay outside." },
+      { q: "12, 2, 9, 15, 4, 7. The rule is less than 10. Which go inside?", opts: ["12 and 15", "2, 4, 7 and 9", "2 and 12"], correct: 1,
+        why: "2, 4, 7 and 9 are less than 10." },
+      { q: "Same rule. Which numbers go outside?", opts: ["2 and 9", "12 and 15", "7 and 9"], correct: 1,
+        why: "12 and 15 are not less than 10, so they go outside." },
+      { q: "The writing above the hoop that sets the rule is called ...", opts: ["a heading", "a table", "a total"], correct: 0,
+        why: "The writing that sets the rule is a heading." },
+      { q: "A Carroll diagram has ...", opts: ["one box", "two boxes", "no boxes"], correct: 1,
+        why: "A Carroll diagram has two boxes with two headings." },
+      { q: "Where does 8 go in a Carroll diagram with More than 5 and Not more than 5?", opts: ["Not more than 5", "More than 5", "Both boxes"], correct: 1,
+        why: "8 is more than 5, so it goes in the More than 5 box." },
+      { q: "2, 5, 11, 14. The rule is greater than 10. How many numbers go inside?", opts: ["2 (11 and 14)", "1 (5)", "3 numbers"], correct: 0,
+        why: "11 and 14 are greater than 10, so 2 numbers go inside." },
+      { q: "If we change the rule, does the data change?", opts: ["Yes, all of it", "No, only the place changes", "We add new numbers"], correct: 1,
+        why: "The data stays the same. Only the place of each number changes." }
+    ]
   }
 };
 
