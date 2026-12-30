@@ -340,9 +340,11 @@ function renderLessonsAdmin() {
           '<button class="btn btn-sm ' + (open ? 'btn-close-lesson' : 'btn-primary') + '" onclick="toggleLesson(\'' + esc(l.id) + '\',' + (open ? 'false' : 'true') + ')">' +
             (open ? 'اقفل' : 'افتح') + '</button>' +
           '<button class="btn btn-sm" onclick="openLessonStudents(\'' + esc(l.id) + '\')">الطلبة</button>' +
-          '<button class="btn btn-sm btn-preview" onclick="previewLesson(\'' + esc(l.id) + '\',\'lesson\')">معاينة الدرس</button>' +
-          (l.examId ? '<button class="btn btn-sm btn-preview" onclick="previewLesson(\'' + esc(l.id) + '\',\'test\')">الامتحان</button>' : '') +
-          '<button class="btn btn-sm btn-preview" onclick="previewLesson(\'' + esc(l.id) + '\',\'game\')">اللعبة</button>' +
+          '<span class="preview-group">' +
+            '<a class="btn btn-sm btn-preview" target="_blank" rel="noopener" href="' + previewUrl(l.id, 'lesson') + '">افتح الدرس</a>' +
+            (l.examId ? '<a class="btn btn-sm btn-preview" target="_blank" rel="noopener" href="' + previewUrl(l.id, 'test') + '">الامتحان</a>' : '') +
+            '<a class="btn btn-sm btn-preview" target="_blank" rel="noopener" href="' + previewUrl(l.id, 'game') + '">اللعبة</a>' +
+          '</span>' +
           '<button class="btn btn-danger btn-sm" onclick="removeLesson(\'' + esc(l.id) + '\')">حذف</button>' +
         '</div>' +
       '</div></div>';
@@ -351,9 +353,11 @@ function renderLessonsAdmin() {
 }
 
 /* معاينة الدرس زي الطالب: بتفتح المنصة في تاب جديد بحساب المعاينة */
+function previewUrl(id, view) {
+  return 'index.html?preview=' + encodeURIComponent(id) + '&view=' + encodeURIComponent(view || 'lesson');
+}
 function previewLesson(id, view) {
-  var url = 'index.html?preview=' + encodeURIComponent(id) + '&view=' + encodeURIComponent(view || 'lesson');
-  window.open(url, '_blank');
+  window.open(previewUrl(id, view), '_blank', 'noopener');
 }
 
 function toggleLesson(id, makeVisible) {  var open = !!makeVisible;
