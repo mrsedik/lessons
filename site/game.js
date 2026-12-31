@@ -8,6 +8,501 @@
 /* ---------- game definitions (one per lesson) ---------- */
 
 var GAME_DEFS = {
+  "u9tens-lab": {
+    "title": "Tens Lab",
+    "lessonId": "ls_b9b574400c",
+    "kind": "quiz",
+    "shuffle": true,
+    "timer": 30,
+    "intro": "Find the tens and the ones in each number. 8 questions with a timer.",
+    "cheer": "Place value star!",
+    "rounds": [
+      {
+        "data": "34",
+        "q": "In 34, what is the tens digit?",
+        "opts": [
+          "3",
+          "4",
+          "30"
+        ],
+        "correct": 0,
+        "why": "The 3 is in the tens place, so 34 has 3 tens (30)."
+      },
+      {
+        "data": "34",
+        "q": "In 34, what is the ones digit?",
+        "opts": [
+          "4",
+          "3",
+          "34"
+        ],
+        "correct": 0,
+        "why": "The 4 is in the ones place."
+      },
+      {
+        "data": "34 = 30 + ?",
+        "q": "34 is 3 tens and how many ones?",
+        "opts": [
+          "4",
+          "3",
+          "34"
+        ],
+        "correct": 0,
+        "why": "34 = 30 + 4, so there are 4 ones."
+      },
+      {
+        "data": "58",
+        "q": "What is the 5 in 58 worth?",
+        "opts": [
+          "50",
+          "5",
+          "8"
+        ],
+        "correct": 0,
+        "why": "The 5 is in the tens place, so it is worth 50."
+      },
+      {
+        "data": "7 tens and 2 ones",
+        "q": "Which number is 7 tens and 2 ones?",
+        "opts": [
+          "72",
+          "27",
+          "70"
+        ],
+        "correct": 0,
+        "why": "7 tens = 70, plus 2 ones = 72."
+      },
+      {
+        "data": "46",
+        "q": "Which digit is in the ones place of 46?",
+        "opts": [
+          "6",
+          "4",
+          "0"
+        ],
+        "correct": 0,
+        "why": "The 6 is in the ones place; the 4 is the tens."
+      },
+      {
+        "data": "90 + 3",
+        "q": "What number is 9 tens and 3 ones?",
+        "opts": [
+          "93",
+          "39",
+          "903"
+        ],
+        "correct": 0,
+        "why": "90 + 3 = 93."
+      },
+      {
+        "data": "25",
+        "q": "Which one is the same as 25?",
+        "opts": [
+          "2 tens and 5 ones",
+          "5 tens and 2 ones",
+          "2 tens and 5 tens"
+        ],
+        "correct": 0,
+        "why": "25 has 2 tens (20) and 5 ones."
+      }
+    ]
+  },
+  "u9maketens-lab": {
+    "title": "Make Tens Lab",
+    "lessonId": "ls_fc4ab3a846",
+    "kind": "quiz",
+    "shuffle": true,
+    "timer": 30,
+    "intro": "Count in tens and ones, then say the number. 8 questions with a timer.",
+    "cheer": "Tens and ones champion!",
+    "rounds": [
+      {
+        "data": "3 tens",
+        "q": "3 tens is how many?",
+        "opts": [
+          "30",
+          "13",
+          "3"
+        ],
+        "correct": 0,
+        "why": "Each ten is 10, so 3 tens = 30."
+      },
+      {
+        "data": "4 tens and 6 ones",
+        "q": "Which number is 4 tens and 6 ones?",
+        "opts": [
+          "46",
+          "64",
+          "40"
+        ],
+        "correct": 0,
+        "why": "4 tens = 40, plus 6 ones = 46."
+      },
+      {
+        "data": "20 + 7",
+        "q": "20 + 7 = ?",
+        "opts": [
+          "27",
+          "207",
+          "72"
+        ],
+        "correct": 0,
+        "why": "20 + 7 = 27."
+      },
+      {
+        "data": "5 tens and 0 ones",
+        "q": "Which number is 5 tens and 0 ones?",
+        "opts": [
+          "50",
+          "5",
+          "05"
+        ],
+        "correct": 0,
+        "why": "5 tens = 50, and no ones, so 50."
+      },
+      {
+        "data": "10, 20, 30, ?",
+        "q": "Counting in tens, what comes next?",
+        "opts": [
+          "40",
+          "35",
+          "31"
+        ],
+        "correct": 0,
+        "why": "Add ten each time: 10, 20, 30, 40."
+      },
+      {
+        "data": "60, 70, ?, 90",
+        "q": "Which number is missing?",
+        "opts": [
+          "80",
+          "75",
+          "100"
+        ],
+        "correct": 0,
+        "why": "60, 70, 80, 90: the missing number is 80."
+      },
+      {
+        "data": "8 tens and 3 ones",
+        "q": "Which number is 8 tens and 3 ones?",
+        "opts": [
+          "83",
+          "38",
+          "80"
+        ],
+        "correct": 0,
+        "why": "8 tens = 80, plus 3 ones = 83."
+      },
+      {
+        "data": "70 + 9",
+        "q": "70 + 9 = ?",
+        "opts": [
+          "79",
+          "97",
+          "709"
+        ],
+        "correct": 0,
+        "why": "70 + 9 = 79."
+      }
+    ]
+  },
+  "u9fives-lab": {
+    "title": "Fives Lab",
+    "lessonId": "ls_fd0a7d5664",
+    "kind": "quiz",
+    "shuffle": true,
+    "timer": 30,
+    "intro": "Count in fives and find what comes next. 8 questions with a timer.",
+    "cheer": "Fives star!",
+    "rounds": [
+      {
+        "data": "5, 10, 15, ?",
+        "q": "Counting in fives, what comes next?",
+        "opts": [
+          "20",
+          "16",
+          "25"
+        ],
+        "correct": 0,
+        "why": "Add five: 15 + 5 = 20."
+      },
+      {
+        "data": "20, 25, 30, ?",
+        "q": "What comes next?",
+        "opts": [
+          "35",
+          "31",
+          "40"
+        ],
+        "correct": 0,
+        "why": "30 + 5 = 35."
+      },
+      {
+        "data": "40",
+        "q": "How many fives make 40?",
+        "opts": [
+          "8",
+          "5",
+          "4"
+        ],
+        "correct": 0,
+        "why": "5, 10, 15, 20, 25, 30, 35, 40: that is 8 fives."
+      },
+      {
+        "data": "40, 45, 50, ?",
+        "q": "What comes next?",
+        "opts": [
+          "55",
+          "51",
+          "60"
+        ],
+        "correct": 0,
+        "why": "50 + 5 = 55."
+      },
+      {
+        "data": "55, 60, ?",
+        "q": "What comes next counting in fives?",
+        "opts": [
+          "65",
+          "61",
+          "70"
+        ],
+        "correct": 0,
+        "why": "60 + 5 = 65."
+      },
+      {
+        "data": "32",
+        "q": "Do we say 32 when we count in fives?",
+        "opts": [
+          "No",
+          "Yes",
+          "Only at the start"
+        ],
+        "correct": 0,
+        "why": "Counting in fives gives 30, 35, 40 … so 32 is skipped."
+      },
+      {
+        "data": "10, 15, ?, 25",
+        "q": "Which number is missing?",
+        "opts": [
+          "20",
+          "21",
+          "30"
+        ],
+        "correct": 0,
+        "why": "10, 15, 20, 25: the missing number is 20."
+      },
+      {
+        "data": "25",
+        "q": "How many fives are in 25?",
+        "opts": [
+          "5",
+          "4",
+          "6"
+        ],
+        "correct": 0,
+        "why": "5 + 5 + 5 + 5 + 5 = 25, so 5 fives."
+      }
+    ]
+  },
+  "u9twos-lab": {
+    "title": "Twos Lab",
+    "lessonId": "ls_70df040f38",
+    "kind": "quiz",
+    "shuffle": true,
+    "timer": 30,
+    "intro": "Count in twos and spot even and odd numbers. 8 questions with a timer.",
+    "cheer": "Even and odd star!",
+    "rounds": [
+      {
+        "data": "2, 4, 6, ?",
+        "q": "Counting in twos, what comes next?",
+        "opts": [
+          "8",
+          "7",
+          "10"
+        ],
+        "correct": 0,
+        "why": "6 + 2 = 8."
+      },
+      {
+        "data": "8, 7, 9",
+        "q": "Which one is even?",
+        "opts": [
+          "8",
+          "7",
+          "9"
+        ],
+        "correct": 0,
+        "why": "8 can be split into two equal groups, so it is even."
+      },
+      {
+        "data": "5, 6, 10",
+        "q": "Which one is odd?",
+        "opts": [
+          "5",
+          "6",
+          "10"
+        ],
+        "correct": 0,
+        "why": "5 ends in 5, so it is odd."
+      },
+      {
+        "data": "even numbers",
+        "q": "An even number ends in …",
+        "opts": [
+          "0, 2, 4, 6 or 8",
+          "1, 3, 5, 7 or 9",
+          "only 5"
+        ],
+        "correct": 0,
+        "why": "Even numbers end in 0, 2, 4, 6 or 8."
+      },
+      {
+        "data": "14, 16, 18, ?",
+        "q": "What comes next?",
+        "opts": [
+          "20",
+          "19",
+          "21"
+        ],
+        "correct": 0,
+        "why": "18 + 2 = 20."
+      },
+      {
+        "data": "23",
+        "q": "Is 23 even or odd?",
+        "opts": [
+          "Odd",
+          "Even",
+          "Both"
+        ],
+        "correct": 0,
+        "why": "23 ends in 3, so it is odd."
+      },
+      {
+        "data": "18",
+        "q": "How many twos make 18?",
+        "opts": [
+          "9",
+          "8",
+          "18"
+        ],
+        "correct": 0,
+        "why": "2, 4, 6, 8, 10, 12, 14, 16, 18: that is 9 twos."
+      },
+      {
+        "data": "21, 23, 25, ?",
+        "q": "What comes next?",
+        "opts": [
+          "27",
+          "26",
+          "24"
+        ],
+        "correct": 0,
+        "why": "These are odd numbers, add two: 25 + 2 = 27."
+      }
+    ]
+  },
+  "u9patterns-lab": {
+    "title": "Patterns Lab",
+    "lessonId": "ls_8c2232c70b",
+    "kind": "quiz",
+    "shuffle": true,
+    "timer": 30,
+    "intro": "Find the rule, then say what comes next. 8 questions with a timer.",
+    "cheer": "Pattern detective!",
+    "rounds": [
+      {
+        "data": "5, 10, 15, 20, ?",
+        "q": "What comes next?",
+        "opts": [
+          "25",
+          "21",
+          "30"
+        ],
+        "correct": 0,
+        "why": "The rule is add 5, so 20 + 5 = 25."
+      },
+      {
+        "data": "40, 35, 30, ?",
+        "q": "What comes next?",
+        "opts": [
+          "25",
+          "26",
+          "20"
+        ],
+        "correct": 0,
+        "why": "The rule is subtract 5, so 30 - 5 = 25."
+      },
+      {
+        "data": "11, 21, 31, ?",
+        "q": "What comes next?",
+        "opts": [
+          "41",
+          "32",
+          "51"
+        ],
+        "correct": 0,
+        "why": "The rule is add 10, so 31 + 10 = 41."
+      },
+      {
+        "data": "18, 16, 14, ?",
+        "q": "What comes next?",
+        "opts": [
+          "12",
+          "13",
+          "10"
+        ],
+        "correct": 0,
+        "why": "The rule is subtract 2, so 14 - 2 = 12."
+      },
+      {
+        "data": "2, 4, 8, 16, ?",
+        "q": "What comes next?",
+        "opts": [
+          "32",
+          "24",
+          "20"
+        ],
+        "correct": 0,
+        "why": "Each number doubles: 16 + 16 = 32."
+      },
+      {
+        "data": "Rule: add 10",
+        "q": "7, 17, 27, ?",
+        "opts": [
+          "37",
+          "28",
+          "47"
+        ],
+        "correct": 0,
+        "why": "27 + 10 = 37."
+      },
+      {
+        "data": "Rule: subtract 5",
+        "q": "45, 40, 35, ?",
+        "opts": [
+          "30",
+          "31",
+          "25"
+        ],
+        "correct": 0,
+        "why": "35 - 5 = 30."
+      },
+      {
+        "data": "3, 6, 9, 12, ?",
+        "q": "What comes next?",
+        "opts": [
+          "15",
+          "13",
+          "18"
+        ],
+        "correct": 0,
+        "why": "The rule is add 3, so 12 + 3 = 15."
+      }
+    ]
+  },
   "u9factor-lab": {
     "title": "Factor Lab",
     "lessonId": "ls_ba912fcf26",
