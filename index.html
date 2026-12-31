@@ -335,7 +335,7 @@ function openLesson(id) {
   var media = vids.map(function (v, i) {
     var vid = ytId(v);
     if (!vid) return '';
-    return (i ? '<p class="video-cap">Explanation video</p>' : '') +
+    return (i ? '<p class="video-cap" dir="rtl">شرح بالعربي</p>' : '') +
       '<div class="video-box"><iframe id="ytv-' + i + '" src="https://www.youtube-nocookie.com/embed/' + vid +
       '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1" title="' + esc(l.title) +
       '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
